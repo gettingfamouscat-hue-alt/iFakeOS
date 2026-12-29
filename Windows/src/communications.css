@@ -1,0 +1,359 @@
+.u-app.com-app {
+  --com-base: white;
+  background: var(--com-base);
+}
+.dark .u-app.com-app {
+  --com-base: black;
+}
+.com-app .u-bar .u-push {
+  margin-left: auto;
+}
+.com-tabs {
+  display: flex;
+  border-top: 0.5px solid var(--u-rule);
+  padding: 6px 0 0;
+  min-height: 52px;
+}
+.com-tabs button {
+  flex: 1;
+  display: grid;
+  gap: 3px;
+  justify-items: center;
+  color: var(--u-muted);
+  font-size: 10px;
+  font-weight: 560;
+  letter-spacing: -0.1px;
+}
+.com-tabs button[aria-pressed='true'] {
+  color: var(--u-accent);
+}
+.com-local {
+  color: var(--u-muted);
+  font-size: 13px;
+  padding: 9px 0;
+  text-align: center;
+  letter-spacing: -0.15px;
+}
+.com-app .u-empty {
+  font-size: 23px;
+  font-weight: 480;
+}
+.com-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  background: linear-gradient(#b1b7c2, #777f90);
+  color: white;
+  font-size: 19px;
+  letter-spacing: -0.65px;
+  font-weight: 500;
+}
+.com-edit {
+  display: grid;
+  place-items: center;
+  padding-top: 20px;
+}
+.com-detail > .com-avatar,
+.com-edit .com-avatar {
+  width: 98px;
+  height: 98px;
+  font-size: 42px;
+}
+.com-app .com-detail {
+  background: var(--u-bg);
+  text-align: center;
+}
+.com-detail .u-group {
+  margin-top: 19px;
+  text-align: left;
+}
+.com-detail .u-group > button {
+  color: var(--u-accent);
+  overflow-wrap: anywhere;
+}
+.com-detail .u-group > button > div {
+  font-size: 13px;
+  color: var(--u-text);
+}
+.com-detail .u-group span {
+  display: block;
+  color: var(--u-accent);
+  margin-top: 3px;
+  font-size: 17px;
+}
+.com-detail h2 {
+  font-size: 28px;
+  text-align: center;
+  font-weight: 550;
+  padding: 10px 18px 0;
+  overflow-wrap: anywhere;
+}
+.com-directory,
+.com-results,
+.com-conversations {
+  margin-top: 12px;
+}
+.com-directory > div > small {
+  display: block;
+  font-size: 15px;
+  background: var(--u-bg);
+  padding: 4px 20px;
+  color: var(--u-muted);
+  font-weight: 610;
+}
+.com-directory button,
+.com-results button {
+  width: calc(100% - 20px);
+  margin-left: 20px;
+  padding: 8px 17px 8px 0;
+  min-height: 45px;
+  border-bottom: 0.6px solid var(--u-rule);
+  display: flex;
+  gap: 13px;
+  align-items: center;
+  text-align: left;
+}
+.com-directory b,
+.com-results b,
+.com-results button div {
+  flex: 1;
+  font-weight: 550;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.com-results button small {
+  font-size: 14px;
+  color: var(--u-muted);
+  display: block;
+  font-weight: 400;
+}
+.com-directory .com-avatar,
+.com-results .com-avatar {
+  width: 35px;
+  height: 35px;
+  font-size: 15px;
+}
+
+/* Keypad */
+.com-dial {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.com-number {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  height: 158px;
+  padding-bottom: 21px;
+}
+.com-number output {
+  font-weight: 430;
+  letter-spacing: -0.045em;
+  line-height: 1.4;
+}
+.com-number button {
+  font-size: 16px;
+  color: var(--u-accent);
+  max-width: 320px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.com-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 79px);
+  gap: 13px 23px;
+}
+.com-grid button {
+  width: 79px;
+  height: 79px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  font-size: 36px;
+  font-weight: 440;
+  line-height: 1;
+  border-radius: 50%;
+  background: #e5e5e5;
+}
+.dark .com-grid button {
+  background: #333;
+}
+.com-grid small {
+  font-size: 10px;
+  letter-spacing: 2px;
+  padding: 3px 0 0 2px;
+  font-weight: 720;
+  min-height: 15px;
+}
+.com-grid button:nth-child(10) {
+  font-size: 55px;
+  padding-top: 17px;
+}
+.com-grid button:nth-child(10) small,
+.com-grid button:nth-child(12) small {
+  display: none;
+}
+.com-grid button:nth-child(11) small {
+  font-size: 16px;
+  padding-top: 0;
+}
+.com-grid button.com-copy {
+  grid-column: 2;
+  background: #33c759;
+  color: white;
+}
+.com-grid button.com-delete {
+  background: none;
+  color: var(--u-muted);
+}
+
+/* Messages */
+.com-conversations > div {
+  display: flex;
+  margin-left: 17px;
+  align-items: center;
+  gap: 12px;
+}
+.com-conversations > div.u-empty {
+  display: block;
+  margin-left: 0;
+}
+.com-conversations button:last-child {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  gap: 11px;
+  text-align: left;
+}
+.com-conversations button:last-child > div {
+  padding: 11px 14px 12px 0;
+  border-bottom: 0.6px solid var(--u-rule);
+  flex: 1;
+  min-width: 0;
+  height: 82px;
+}
+.com-conversations button:last-child > div > div {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.com-conversations button:last-child > div svg {
+  color: var(--u-muted);
+}
+.com-conversations b {
+  flex: 1;
+  font-weight: 660;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.com-conversations time,
+.com-conversations small {
+  color: var(--u-muted);
+  font-size: 15px;
+}
+.com-conversations small {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  margin-top: 2px;
+  overflow-wrap: anywhere;
+}
+.com-to {
+  margin: 0 0 0 14px;
+  color: var(--u-muted);
+  display: flex;
+  gap: 8px;
+  padding: 11px 0;
+  border-block: 0.6px solid var(--u-rule);
+}
+.com-to input {
+  flex: 1;
+  color: var(--u-accent);
+}
+.com-heading {
+  position: relative;
+  padding: 6px 65px 9px;
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  border-bottom: 0.6px solid var(--u-rule);
+}
+.com-heading b {
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 14px;
+  font-weight: 510;
+  letter-spacing: -0.2px;
+}
+.com-heading button {
+  position: absolute;
+  top: 13px;
+  color: var(--u-accent);
+}
+.com-heading button:first-child {
+  left: 8px;
+}
+.com-heading button:last-child {
+  right: 17px;
+}
+.com-app .com-thread {
+  padding: 8px 17px;
+}
+.com-thread time {
+  display: block;
+  text-align: center;
+  padding: 10px;
+  font-size: 12px;
+  color: var(--u-muted);
+}
+.com-thread > div > div {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+}
+.com-bubble {
+  user-select: text;
+  background: #0882fa;
+  color: white;
+  border-radius: 20px 20px 6px 20px;
+  padding: 8px 14px;
+  max-width: 79%;
+  margin-top: 3px;
+  overflow-wrap: anywhere;
+  line-height: 1.27;
+  white-space: pre-wrap;
+}
+.com-send {
+  margin: 0 15px 5px;
+  border: 1px solid var(--u-rule);
+  border-radius: 30px;
+  display: flex;
+  gap: 10px;
+  padding: 4px 4px 4px 15px;
+}
+.com-send input {
+  flex: 1;
+}
+.com-send button {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  color: white;
+  background: var(--u-accent);
+  display: grid;
+  place-items: center;
+}

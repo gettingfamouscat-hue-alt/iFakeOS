@@ -1,0 +1,178 @@
+.legacyApp {
+  background: #0c0e15;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  padding: 65px 0 51px;
+}
+.legacyApp header,
+.legacyApp footer {
+  height: 52px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 23px;
+  font-size: 16px;
+  font-weight: 630;
+}
+.legacyApp header svg {
+  color: #83b7ff;
+}
+.legacyApp header span {
+  margin-left: auto;
+  letter-spacing: 0.8px;
+}
+.legacyApp header span,
+.legacyApp footer span,
+.legacyIntro small {
+  font-size: 13px;
+  color: #a5afc3;
+  font-weight: 500;
+}
+.legacyApp footer span {
+  margin: auto;
+}
+.legacyApp footer strong {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.legacyViewport {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+}
+.legacyIntro {
+  text-align: center;
+  max-width: 300px;
+  overflow: hidden;
+}
+.legacyIntro .pkgIcon {
+  margin: 0 auto 18px;
+}
+.legacyIntro h1 {
+  font-size: 31px;
+  line-height: 1.2;
+  letter-spacing: -0.9px;
+  margin: 0 auto 5px;
+  overflow-wrap: anywhere;
+  max-height: 112px;
+  overflow: hidden;
+}
+.legacyIntro p {
+  font-size: 16px;
+  line-height: 1.45;
+  margin: 24px auto;
+  color: #c5ccda;
+}
+.legacyRun,
+.legacyStop {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  align-items: center;
+  font-weight: 630;
+}
+.legacyRun {
+  width: 100%;
+  height: 50px;
+  color: white;
+  background: #087aff;
+  border-radius: 14px;
+  margin-bottom: 12px;
+}
+.legacyStop {
+  padding: 10px 18px;
+  border-radius: 22px;
+  background: #ff605721;
+  color: #ff847d;
+  margin-left: auto;
+}
+.legacySpinner {
+  display: block;
+  margin: 30px auto 0;
+  animation: legacySpin 1s linear infinite;
+}
+@keyframes legacySpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.counterOffer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 14px;
+  border-radius: 18px;
+  background: #122340;
+  color: #fff;
+  padding: 16px 15px;
+  width: 100%;
+  text-align: left;
+}
+.counterOffer .counterMark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  background: #68ebcb;
+  border-radius: 12px;
+  color: #102238;
+  font-size: 29px;
+  font-weight: 700;
+}
+.counterOffer span {
+  font-size: 13px;
+  color: #bdd0eb;
+}
+.counterOffer strong {
+  display: block;
+  color: white;
+  font-size: 19px;
+  margin-bottom: 3px;
+}
+.counterOffer .getPill {
+  margin-left: auto;
+  background: #74efd4;
+  color: #0b3944;
+}
+.tipsApp {
+  background: var(--bg);
+  padding: 76px 18px 60px;
+  color: var(--fg);
+}
+.tipsApp section {
+  margin-top: 16px;
+  padding: 20px;
+  background: var(--paper);
+  border-radius: 21px;
+}
+.tipsApp section:first-of-type {
+  background: linear-gradient(146deg, #ffda55, #ffbc0f);
+  color: #21140a;
+}
+.tipsApp section h2 {
+  font-size: 21px;
+  letter-spacing: -0.6px;
+  line-height: 1.18;
+}
+.tipsApp section svg + h2 {
+  margin-top: 14px;
+}
+.tipsApp section p {
+  font-size: 15px;
+  line-height: 1.4;
+  margin: 8px 0 14px;
+}
+.tipsApp section button {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 620;
+  color: var(--blue);
+}
+.tipsApp section:first-of-type button {
+  color: inherit;
+}

@@ -1,0 +1,79 @@
+iFakeOS for Windows
+
+Open iFakeOS.exe. Keep the application folder together. If you received a ZIP, extract the entire folder first.
+
+Getting around
+
+  The phone stays fixed. Hold the left mouse button and drag to swipe.
+  Swipe up from the bottom edge, click the Home indicator or press Ctrl+H to go Home.
+  In an app, swipe up from the bottom and pause halfway for the app switcher. Ctrl+B also opens it.
+  Click or swipe down from the time for notifications or the battery for Control Center.
+  Press Ctrl+K to lock or unlock. This visual lock provides no password protection.
+  Swipe right for Today View. Swipe left through installed apps into App Library. Short drags return to the same page.
+  Click the App Library search field for the alphabetical list. Type an app name and press Enter to open it.
+  Right-click the wallpaper to install a package, minimize, enter full screen or quit.
+  Press F11 to toggle full screen. Ctrl+M minimizes and Ctrl+Q quits.
+
+Standard mode
+
+  Settings > Tweaks starts off. Leave it off for the standard Home Screen. IPA imports and both emulators work in either mode.
+  The iPhone 11 Pro and iOS 26.0.1 labels describe the simulator profile. Windows does not boot iOS. There is no jailbreak or device modification.
+
+Customizing iFakeOS
+
+  Turn on Settings > Tweaks. Sileo and Zebra appear on Home. Turn it off to pause customizations and hide both managers without deleting your package library.
+  Open Sileo or Zebra and find Customize iFakeOS. Choose Get, then Install.
+  Tap Settings on the same row, or open Settings > Customize Tweaks. Changes save as you make them.
+  Home Studio adjusts icon size, shape, columns, widgets and labels. Scroll down to rename apps or swap their artwork.
+  Dock Studio changes the dock material, height and shortcuts. Choose Search for a fifth button.
+  Lock Studio lets you style the clock, add a message and change the two shortcuts. Use Ctrl+K to preview it.
+  Control Studio changes Control Center colors, tile shapes, slider positions and bottom shortcuts.
+  Color Studio adds gradients, wallpaper effects, accent colors and icon filters.
+  Turn off Apply Visual Tweaks to pause the effects while keeping the managers on Home. Use Reset inside a tweak to restore its defaults.
+  Use Manage Package to remove one tweak. This clears its settings and keeps the others.
+  If you previously used m0d1fy, its original switches are in Settings > Customize Tweaks > Quick Tweaks. An enabled Studio takes priority over matching quick settings.
+  These five offline packages work inside iFakeOS. They do not require m0d1fy or a real jailbreak.
+
+Installing packages
+
+  In Sileo or Zebra, use Search for packages by name, identifier or category. Search works offline with the saved catalog.
+  Use Sources to browse a single repository or refresh the saved listings.
+  Choose Get or right-click a result and select Install. Review the file before you confirm. Info means the download is unavailable here.
+  For example, search for Arkrome, choose Get and turn on Battery Percentage to show the simulated battery level.
+  For local .deb and .ipa files, right-click an icon inside iFakeOS and select Install Package or press Ctrl+I.
+  You can also drag a file over the Home Screen. Review it before choosing Install.
+  In Safari, use the Downloads arrow beside the address to review downloaded packages.
+  Both package managers show your installed packages. Apps appear on another Home Screen page. Studio tweaks appear in Settings.
+  Tap a compatible app icon to launch it. Right-click the icon and choose Manage Package to inspect files or remove the app.
+
+Opening sideloaded apps
+
+  Open App Store on Home, or find it in Search. With Tweaks on, the App Store tile appears beside installed IPAs.
+  Try Rally in App Store. Choose Get, Install, then Open. Award points to either team. The first to seven wins.
+  To try your own IPA, press Ctrl+I and select the file. Read the review, then install and open it from Home or App Store. Only open IPAs you trust.
+  ARM64 runs a limited set of 64-bit Objective-C apps that build their interface in code. It includes basic UIKit, Foundation, local PNG images and simple user preferences. It works offline.
+  Try Counter for 32-bit emulation. Tap Get and Install. Open Counter and tap Run App. On a new PC, Download & Run fetches touchHLE 0.3.0 once from GitHub (17 MB).
+  touchHLE supports some early 32-bit apps for iPhone OS 2 through iOS 4.0. Stop or go Home to end a touchHLE session.
+  Guest network access, SwiftUI, protected App Store binaries, storyboards, Metal and Apple services are unavailable. Other iOS calls may also be missing. Review reports compatibility limits when it can identify them.
+  App Store > My Apps lists your IPAs. Tap Open to launch one. Tap the information button to manage it.
+  Your installed m0d1fy 1.0 or 1.1 app opens the built-in simulation. Its settings change only iFakeOS. No reinstallation is needed.
+  If an app says Requires iOS, Windows cannot run its native executable. If the publisher has a web version, tap its Home Screen icon, choose Link Web Version, enter the official HTTPS address and choose Save & Open.
+  A linked app opens that website in Safari. Right-click its icon and choose Manage Package to change or unlink the address.
+  This App Store is a local catalog. It has no Apple account or purchase services.
+
+Try the Examples folder
+
+  Rally.ipa contains a two-player scoreboard. Home keeps up to two recent ARM64 apps in memory. Closing Rally in the switcher resets the match.
+  Pebble.ipa loads its own PNG artwork. Choose Collect, close iFakeOS, then reopen Pebble to see the saved count. Removing or replacing the IPA clears its local preferences.
+  Sample Theme.deb contains two custom icons. Turn on Apply After Install, install it, then check Safari and Settings. Select Default under Settings > Home Screen to revert.
+  Hue.ipa contains an interactive color palette. Find Hue in Search, choose Get, install it and click its Home Screen icon to open the app.
+
+What works
+
+  This is a Windows simulator. It stores archives on this PC. Native tweaks and installer scripts do not run. Nothing installs on a real phone.
+  Supported IconBundles PNG files can replace Home Screen icons.
+  Compatible IPAs run their bundled HTML, CSS and JavaScript in a separate Chromium view. Native plugins and network requests are unavailable. Use trusted packages.
+  Cert Hub shows NexSideloading's public status feed. It does not import keys, sign apps or validate certificate trust.
+  Safari uses Chromium. Ctrl+L selects the address, Ctrl+T opens a tab and Ctrl+W closes one.
+  Phone and Messages are local simulations. They do not place calls or send messages. Changing simulated controls does not modify Windows network or Bluetooth settings.
+  Local app data is saved under the current Windows user's AppData roaming profile. The Camera app requests the webcam only when you choose to enable it.

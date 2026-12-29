@@ -1,0 +1,11 @@
+node_modules/
+dist/
+release/
+tmp/
+*.log
+.playwright/
+*.deb
+*.ipa
+!examples/arm64/Pebble.ipa
+!examples/arm64/Rally.ipa
+!examples/native/Counter.ipa

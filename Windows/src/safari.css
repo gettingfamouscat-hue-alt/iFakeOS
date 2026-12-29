@@ -1,0 +1,281 @@
+.safari {
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  padding-top: 55px;
+}
+.webFrame {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+}
+.startPage {
+  padding: 10px 22px 28px;
+  height: 100%;
+  background: linear-gradient(135deg, #86c8ff1a, #ff6bc80b 64%, #5282ff18);
+}
+.startPage h2 {
+  font-size: 23px;
+  letter-spacing: -0.7px;
+  margin: 16px 0 14px;
+}
+.favorites {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px 8px;
+}
+.favorites button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.favorites span {
+  width: 60px;
+  height: 60px;
+  display: grid;
+  place-items: center;
+  font-size: 34px;
+  font-weight: 640;
+  border-radius: 15px;
+  box-shadow: 0 2px 6px #0001;
+}
+.favorites button:nth-child(3) span {
+  font: normal 38px Georgia;
+}
+.favorites small {
+  font-size: 11.5px;
+  max-width: 80px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.privacy {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: var(--paper);
+  padding: 16px;
+  border-radius: 14px;
+  font-size: 14px;
+  line-height: 1.38;
+}
+.privacy svg,
+.webLink svg {
+  flex: none;
+  color: var(--blue);
+}
+.webError {
+  text-align: center;
+  padding-top: 90px;
+}
+.webError button,
+.webControls,
+.mapSearch button {
+  color: var(--blue);
+}
+.webControls {
+  height: 139px;
+  background: var(--bg);
+  padding: 11px 18px 27px;
+  border-top: 1px solid var(--line);
+}
+.address,
+.urlForm,
+.webControls nav,
+.urlText,
+.webLink,
+.webSaved,
+.mapSearch {
+  display: flex;
+  align-items: center;
+}
+.address,
+.urlForm,
+.webLink,
+.mapSearch {
+  gap: 9px;
+}
+.urlForm,
+.mapSearch {
+  height: 47px;
+  background: var(--paper);
+  border-radius: 15px;
+  padding: 0 15px;
+  box-shadow: 0 3px 12px #0001;
+  overflow: hidden;
+  color: var(--fg);
+}
+.urlForm {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  justify-content: space-between;
+}
+.urlForm > i {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  background: var(--blue);
+  animation: pageLoading 6s ease-out forwards;
+}
+@keyframes pageLoading {
+  from {
+    width: 5%;
+  }
+  to {
+    width: 96%;
+  }
+}
+.urlText {
+  font-size: 15.5px;
+  justify-content: center;
+  gap: 5px;
+  min-width: 0;
+  flex: 1;
+  height: 100%;
+}
+.urlText span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.urlText svg {
+  color: var(--muted);
+  flex: none;
+}
+.urlForm > button,
+.webControls nav button,
+.mapSearch button {
+  display: grid;
+  place-items: center;
+}
+.urlForm > button.urlText {
+  display: flex;
+}
+.urlForm input,
+.mapSearch input {
+  flex: 1;
+  min-width: 0;
+  user-select: text;
+}
+.webControls nav {
+  justify-content: space-between;
+  height: 54px;
+}
+.webControls nav button {
+  width: 33px;
+  height: 40px;
+}
+.webControls nav button:disabled {
+  color: var(--muted);
+  opacity: 0.45;
+}
+.tabsGlyph {
+  display: grid;
+  place-items: center;
+  margin: 4px -3px 0 0;
+  width: 20px;
+  height: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1.8px solid currentColor;
+  border-radius: 5px;
+  position: relative;
+}
+.tabsGlyph:before {
+  position: absolute;
+  content: '';
+  width: 14px;
+  height: 14px;
+  left: -6px;
+  top: -6px;
+  border-radius: 5px 3px 0;
+  border: 1.8px solid currentColor;
+  border-bottom: none;
+  border-right: none;
+}
+.webLink {
+  width: 100%;
+  padding: 14px;
+  font-size: 16px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.webLink + .webLink,
+.webSaved + .webSaved {
+  border-top: 1px solid var(--line);
+}
+.webSaved > button:last-child {
+  padding: 12px;
+  color: #ff375f;
+}
+.webLink svg {
+  width: 20px;
+  height: 20px;
+}
+.safariSheet {
+  height: 69%;
+  padding: 0 17px 38px;
+  overflow: auto;
+}
+.tabsView {
+  display: grid;
+  gap: 15px;
+  grid-template-columns: 1fr 1fr;
+  padding: 7px 1px;
+}
+.tabsView > div {
+  height: 175px;
+  border-radius: 17px;
+  background: var(--paper);
+  position: relative;
+  box-shadow: 0 3px 11px #0001;
+  overflow: hidden;
+}
+.tabsView .currentTab {
+  outline: 3px solid var(--blue);
+}
+.tabsView button:first-child {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 14px;
+}
+.tabsView strong,
+.tabsView small {
+  width: 100%;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: 14px;
+}
+.tabsView small {
+  font-size: 12px;
+  color: var(--muted);
+}
+.tabsView button:last-child {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  border-radius: 50%;
+  background: var(--fill);
+  padding: 4px;
+  display: flex;
+}
+.mapSearch {
+  margin: 13px 18px;
+  color: var(--muted);
+}
+.mapCredit {
+  font-size: 11px;
+  text-align: center;
+  color: var(--muted);
+  padding-bottom: 32px;
+}

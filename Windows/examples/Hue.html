@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hue</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:24px;font:17px 'Segoe UI',sans-serif;color:#181822;background:#f3f3f8}
+h1{font-size:35px;margin:0 0 3px;letter-spacing:-1px}
+p{margin:0 0 20px;color:#686878}
+#palette{display:flex;flex-direction:column;border-radius:24px;overflow:hidden;height:48vh}
+#palette>span{flex:1;display:flex;align-items:center;justify-content:space-between;padding:0 20px;font-weight:600;letter-spacing:.01em}
+label{display:block;margin:19px 0 8px;font-weight:600}
+output{float:right;font-weight:400}
+input{margin:0;width:100%;height:24px;accent-color:var(--color)}
+button{border:none;font:600 16px 'Segoe UI';border-radius:14px;background:#1b1b23;color:white;width:100%;height:48px;margin-top:18px;cursor:pointer}
+</style>
+<h1>Hue</h1><p>Find a five-color palette.</p>
+<div id="palette"></div>
+<label for="tone">Hue <output id="degrees"></output></label>
+<input id="tone" type="range" min="0" max="359" value="209">
+<button id="shuffle">Shuffle Colors</button>
+<script>
+const el=id=>document.getElementById(id)
+function hex(h,s,l){
+ const a=s*Math.min(l,1-l)
+ const part=n=>{const k=(n+h/30)%12;return Math.round(255*(l-a*Math.max(-1,Math.min(k-3,9-k,1)))).toString(16).padStart(2,'0')}
+ return ('#'+part(0)+part(8)+part(4)).toUpperCase()
+}
+function update(){
+ const h=Number(el('tone').value)
+ el('degrees').textContent=h+'°'
+ document.body.style.setProperty('--color',hex(h,.8,.47))
+ el('palette').replaceChildren()
+ for(let i=0;i<5;i++){
+  const color=hex((h+22*i)%360,.82,.83-i*.139)
+  const swatch=document.createElement('span')
+  swatch.style.background=color
+  const rgb=color.slice(1).match(/../g).map(v=>parseInt(v,16))
+  swatch.style.color=(rgb[0]*.299+rgb[1]*.587+rgb[2]*.114)>142?'#16161b':'#fff'
+  swatch.textContent=color
+  el('palette').appendChild(swatch)
+ }
+}
+el('tone').oninput=update
+el('shuffle').onclick=()=>{el('tone').value=(Number(el('tone').value)+137)%360;update()}
+update()
+</script>
+</html>

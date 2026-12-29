@@ -1,0 +1,444 @@
+.modify {
+  --md-violet: #b385ff;
+  --md-aqua: #59f2f7;
+  --md-muted: #a8a8ad;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: black;
+  color: #fff;
+  color-scheme: dark;
+  text-align: left;
+  font-size: 17px;
+  line-height: 1.23;
+  letter-spacing: -0.38px;
+}
+.modify button {
+  color: inherit;
+  font: inherit;
+}
+.modify .modify-mark {
+  display: grid;
+  place-content: center;
+  flex: none;
+  width: var(--mark, 55px);
+  height: var(--mark, 55px);
+  border-radius: 23%;
+  object-fit: contain;
+}
+.modify span.modify-mark {
+  font-size: calc(var(--mark, 55px) * 0.76);
+  font-weight: 920;
+  letter-spacing: -0.08em;
+  background: linear-gradient(100deg, var(--md-violet), white, var(--md-aqua));
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+.modify-launch,
+.modify-reveal {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  text-align: center;
+  padding: 65px 26px 66px;
+}
+.modify-launch header,
+.modify-panel header {
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.modify-launch header span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #ccc;
+  font:
+    500 12px 'SFMono-Regular',
+    Consolas,
+    monospace;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+}
+.modify-launch header span::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--md-aqua);
+  box-shadow: 0 0 7px #59f2f77a;
+}
+.modify header button {
+  color: var(--md-muted);
+  display: grid;
+  place-items: center;
+  height: 44px;
+  width: 44px;
+}
+.modify-launch header button {
+  margin-right: -10px;
+}
+.modify-center {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding-bottom: 2px;
+}
+.modify-dial {
+  --mark: 212px;
+  position: relative;
+  width: 296px;
+  height: 296px;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle closest-side, #b385ff15, transparent);
+}
+.modify-dial .modify-mark,
+.modify-restart .modify-mark,
+.modify-cover .modify-mark {
+  mix-blend-mode: screen;
+}
+.modify-dial > svg,
+.modify-arc {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.modify-arc {
+  inset: 1.5px;
+  width: 293px;
+  height: 293px;
+}
+.modify-center h1 {
+  font:
+    720 50px/1.15 ui-rounded,
+    'Inter',
+    system-ui,
+    sans-serif;
+  letter-spacing: -1.8px;
+  font-variant-numeric: tabular-nums;
+  margin: 33px 0 10px;
+}
+.modify-center p,
+.modify-cover p:first-of-type {
+  color: var(--md-muted);
+  font:
+    15px 'SFMono-Regular',
+    Consolas,
+    monospace;
+  letter-spacing: 0;
+  white-space: pre-wrap;
+}
+.modify-launch > small {
+  margin-bottom: 13px;
+  color: #96969c;
+  font-size: 13px;
+  letter-spacing: -0.1px;
+}
+.modify .modify-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  height: 58px;
+  border-radius: 19px;
+  font-weight: 710;
+  color: black;
+  background: linear-gradient(135deg, #d9c7ff, #fafafa, #b0f7ff);
+  transition: transform 0.15s ease-out;
+}
+.modify .modify-action:active {
+  transform: scale(0.975);
+}
+.modify .modify-action.secondary {
+  background: #17171c;
+  color: white;
+}
+.modify-restart {
+  --mark: 107px;
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+.modify-restart > div {
+  position: absolute;
+  width: 144px;
+  height: 4px;
+  top: calc(50% + 118px);
+  background: #333;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.modify-restart > div div {
+  height: 100%;
+  border-radius: inherit;
+  background: white;
+}
+.display:has(.foreground .modify:is([data-stage='blackout'], [data-stage='reboot']))
+  > :is(.status, .indicator) {
+  opacity: 0;
+}
+.modify-panel {
+  position: absolute;
+  inset: 0;
+  padding-top: 55px;
+  display: flex;
+  flex-direction: column;
+}
+.modify-panel header {
+  flex-shrink: 0;
+  padding: 0 10px;
+  margin-bottom: 4px;
+}
+.modify-panel header button {
+  color: var(--md-violet);
+}
+.modify-scroll {
+  flex: 1;
+  min-height: 0;
+  padding: 13px 18px 54px;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+.modify-scroll section {
+  border-radius: 12px;
+  background: #1c1c1e;
+  overflow: hidden;
+}
+.modify-status {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 13px 15px;
+}
+.modify-status div {
+  flex: 1;
+  min-width: 0;
+}
+.modify-scroll small {
+  display: block;
+  font-size: 12.5px;
+  color: var(--md-muted);
+  margin-top: 4px;
+  font-weight: 430;
+  letter-spacing: -0.14px;
+}
+.modify-scroll h2,
+.modify-scroll p {
+  font-size: 13px;
+  font-weight: 430;
+  letter-spacing: -0.12px;
+  color: var(--md-muted);
+  margin: 8px 14px 0;
+  line-height: 1.32;
+}
+.modify-scroll h2 {
+  text-transform: uppercase;
+  margin: 25px 14px 6px;
+}
+.modify-scroll section button {
+  display: flex;
+  width: calc(100% - 15px);
+  padding: 8px 15px 8px 0;
+  margin-left: 15px;
+  min-height: 46px;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  color: var(--md-violet);
+}
+.modify-scroll section button + button,
+.modify-status + button {
+  border-top: 0.6px solid #545458a6;
+}
+.modify-scroll section button svg {
+  width: 20px;
+  height: 20px;
+}
+.modify-scroll section button[role='switch'] {
+  color: white;
+  justify-content: space-between;
+}
+.modify-scroll section label {
+  min-height: 46px;
+  display: flex;
+  color: white;
+  align-items: center;
+  gap: 6px;
+  margin-left: 15px;
+  padding-right: 15px;
+  border-top: 0.6px solid #545458a6;
+}
+.modify-scroll select {
+  color: var(--md-violet);
+  color-scheme: dark;
+  text-align: right;
+  cursor: pointer;
+  margin-left: auto;
+}
+.modify-scroll [role='switch'] i {
+  display: block;
+  width: 51px;
+  height: 31px;
+  padding: 2px;
+  border-radius: 30px;
+  flex: none;
+  background: #39393d;
+  transition: background 0.2s;
+}
+.modify-scroll [role='switch'] i::after {
+  content: '';
+  display: block;
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 2px 3px #0002;
+  transition: transform 0.21s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.modify-scroll [aria-checked='true'] i {
+  background: #b65bfd;
+}
+.modify-scroll [aria-checked='true'] i::after {
+  transform: translateX(20px);
+}
+.modify-cover {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: end;
+  background: #0007;
+  --mark: 85px;
+}
+.modify-cover > div {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 17px;
+  background: #1c1c1e;
+  text-align: center;
+  padding: 38px 26px 48px;
+  width: 100%;
+  border-radius: 19px 19px 0 0;
+  animation: modify-up 0.27s cubic-bezier(0.19, 0.77, 0.2, 1);
+}
+.modify-cover > div::before {
+  content: '';
+  position: absolute;
+  top: 6px;
+  width: 36px;
+  height: 5px;
+  border-radius: 6px;
+  background: #59595e;
+}
+.modify-cover h2 {
+  font-size: 28px;
+  font-weight: 720;
+}
+.modify-cover p {
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--md-muted);
+}
+.modify[data-stage='prank'] .modify-panel {
+  animation: modify-spin 6.594s ease-in-out;
+}
+.modify-storm {
+  position: absolute;
+  inset: 0;
+}
+.modify-storm > div {
+  position: absolute;
+  animation: modify-pop 0.24s backwards;
+}
+.modify-storm svg {
+  filter: drop-shadow(0 4px 5px #0006);
+  animation: modify-wobble 1.05s infinite alternate;
+  width: 100%;
+}
+.modify-storm button {
+  position: absolute;
+  top: 65px;
+  right: 18px;
+  background: #111;
+  padding: 13px 18px;
+  font-weight: 620;
+  border-radius: 27px;
+}
+.modify-reveal {
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+.modify-reveal > svg {
+  width: 170px;
+  transform: rotate(-9deg);
+  color: var(--md-aqua);
+}
+.modify-reveal p {
+  color: var(--md-muted);
+}
+.modify-reveal button {
+  position: absolute;
+  bottom: 58px;
+  width: calc(100% - 52px) !important;
+}
+.reduced .modify-storm > div:nth-child(n + 5) {
+  display: none;
+}
+@keyframes modify-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes modify-pop {
+  from {
+    scale: 0.01;
+  }
+  80% {
+    scale: 1.12;
+  }
+}
+@keyframes modify-wobble {
+  from {
+    transform: translateY(-9px) rotate(-9deg);
+  }
+  to {
+    transform: translateY(9px) rotate(9deg);
+  }
+}
+@keyframes modify-spin {
+  6% {
+    transform: scale(0.9) rotate(6deg);
+  }
+  19% {
+    transform: scale(0.62) rotate(181deg);
+  }
+  32%,
+  38% {
+    transform: scale(0.9) rotate(360deg);
+  }
+  55% {
+    transform: scale(0.62) rotate(0deg);
+  }
+  73%,
+  77% {
+    transform: scale(0.9) rotate(-360deg);
+  }
+  87% {
+    transform: scale(0.62) rotate(-180deg);
+  }
+  97% {
+    transform: scale(0.9) rotate(0deg);
+  }
+}
