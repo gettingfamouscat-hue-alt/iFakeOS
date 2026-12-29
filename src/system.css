@@ -1,0 +1,326 @@
+.settingsApp {
+  padding: 63px 17px 55px;
+  background: var(--bg);
+}
+.settingsApp h1 {
+  margin: 10px 0;
+}
+.settingsApp .section {
+  margin: 21px 0;
+}
+.settingsApp .section:empty {
+  display: none;
+}
+.settingsApp .identity {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 13px;
+  padding: 13px;
+  text-align: left;
+  overflow: hidden;
+}
+.identity span {
+  display: flex;
+  background: linear-gradient(#b2b6c0, #888b94);
+  color: white;
+  border-radius: 50%;
+}
+.identity strong,
+.identity small {
+  display: block;
+}
+.identity strong {
+  font-size: 22px;
+  font-weight: 530;
+  max-width: 243px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.identity small {
+  font-size: 13px;
+  margin-top: 4px;
+}
+.subnav {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 38px;
+  font-size: 16px;
+}
+.subnav b {
+  font-weight: 600;
+}
+.subnav button {
+  position: absolute;
+  left: -11px;
+  display: flex;
+  align-items: center;
+  font-size: 16px;
+  color: var(--blue);
+}
+.settingsApp .detail input {
+  width: 183px;
+  text-align: right;
+}
+.appearance,
+.volumeRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  padding: 15px;
+  gap: 12px;
+}
+.appearance button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 14px;
+  gap: 9px;
+}
+.appearance button > span {
+  width: 65px;
+  height: 127px;
+  border-radius: 12px;
+  overflow: hidden;
+  position: relative;
+  border: 3px solid #232328;
+}
+.appearance .wallpaper {
+  bottom: 31px;
+  border-radius: 0;
+}
+.appearance i {
+  display: grid;
+  place-items: center;
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+}
+.appearance .marked {
+  background: var(--blue);
+  color: white;
+}
+.volumeRow input {
+  flex: 1;
+  accent-color: var(--blue);
+}
+.wallChoices,
+.shortcutsGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-top: 16px;
+}
+.wallChoices button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  font-size: 14px;
+}
+.wallChoices button > div {
+  width: 117px;
+  height: 243px;
+  position: relative;
+  overflow: hidden;
+  border-radius: 19px;
+  color: white;
+}
+.wallChoices button.applied > div {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+.wallChoices svg {
+  position: absolute;
+  top: 45%;
+  left: 39%;
+}
+.shortcutsGrid button {
+  height: 116px;
+  border-radius: 21px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  color: white;
+  font-weight: 650;
+  font-size: 16px;
+  text-align: left;
+}
+.controlCenter {
+  color: white;
+  background: linear-gradient(#10101c69, #0e0c1b66);
+  backdrop-filter: blur(32px) saturate(135%);
+  padding: 69px 30px;
+  animation: slideDown 0.24s both;
+}
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-24px);
+  }
+}
+.ccHead,
+.ccPanel.player > button:first-child,
+.ccPanel.player > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.ccHead {
+  height: 49px;
+  margin-bottom: 30px;
+  font-size: 15px;
+  font-weight: 500;
+}
+.ccHead button {
+  background: #ffffff35;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+}
+.ccGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-auto-rows: 73px;
+  gap: 14px;
+}
+.ccPanel,
+.ccTile,
+.ccFocus,
+.ccSlider {
+  background: #1c1d3099;
+  border-radius: 34px;
+  border: 1px solid #ffffff12;
+  box-shadow: 0 5px 14px #00000008;
+}
+.ccPanel {
+  grid-area: span 2 / span 2;
+  padding: 14px;
+}
+.ccTile,
+.connections button,
+.ccFocus,
+.ccSlider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.connections {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  place-items: center;
+}
+.connections button {
+  background: #ffffff29;
+  border-radius: 50%;
+  width: 58px;
+  height: 58px;
+}
+.connections .blue {
+  background: #007aff;
+}
+.connections .green {
+  background: #33c85a;
+}
+.connections .orange {
+  background: #ff9f0a;
+}
+.ccPanel.player {
+  padding: 19px 17px;
+}
+.ccPanel.player > button {
+  width: 100%;
+  text-align: left;
+}
+.ccPanel.player .trackName {
+  margin: 14px 0 10px;
+  display: block;
+  font-size: 14px;
+  font-weight: 620;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ccPanel.player > div svg {
+  fill: currentColor;
+  width: 21px;
+}
+.ccGrid button:disabled {
+  opacity: 0.35;
+}
+.ccTile svg,
+.connections svg {
+  width: 30px;
+  height: 30px;
+}
+.ccGrid .on {
+  color: #181820;
+  background: white;
+}
+.ccGrid .on.red {
+  color: #ff375f;
+}
+.contrast {
+  width: 29px;
+  height: 29px;
+  border-radius: 50%;
+  border: 2px solid;
+  background: linear-gradient(90deg, currentColor 50%, transparent 50%);
+}
+.ccSlider {
+  grid-row: span 2;
+  position: relative;
+  align-items: flex-end;
+  padding-bottom: 20px;
+  overflow: hidden;
+}
+.ccSlider span {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: white;
+}
+.ccSlider svg {
+  color: #898a95;
+  position: relative;
+  pointer-events: none;
+}
+.ccSlider input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  cursor: pointer;
+  writing-mode: vertical-lr;
+  direction: rtl;
+}
+.ccFocus {
+  grid-column: span 2;
+  gap: 10px;
+  font-weight: 530;
+  font-size: 15px;
+  padding: 0 12px;
+}
+.powerMenu {
+  border-radius: 24px;
+  overflow: hidden;
+  background: #21212999;
+}
+.powerMenu button {
+  display: block;
+  width: 100%;
+  padding: 18px;
+  border-bottom: 1px solid #fff3;
+}

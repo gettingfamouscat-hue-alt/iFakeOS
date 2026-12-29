@@ -1,0 +1,68 @@
+name: Build iFakeOS for iPhone
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  iphone:
+    runs-on: macos-15
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Bundle local user interface
+        run: |
+          npm ci --ignore-scripts --no-fund --no-audit
+          npm run build
+          npm run check
+      - name: Prepare the Xcode project
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+        run: |
+          xcodebuild -version
+          command -v xcodegen || brew install xcodegen
+          xcodegen generate
+          plutil -lint App/Info.plist
+      - name: Build the arm64 iPhone app
+        run: |
+          xcodebuild -quiet -project iFakeOS.xcodeproj -scheme iFakeOS -configuration Release \
+            -destination 'generic/platform=iOS' -derivedDataPath DerivedData \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO ARCHS=arm64 build
+          mkdir -p artifacts/Payload
+          cp -R DerivedData/Build/Products/Release-iphoneos/iFakeOS.app artifacts/Payload/
+          cd artifacts
+          app=Payload/iFakeOS.app
+          test -x "$app/iFakeOS"
+          test -s "$app/WebDist/index.html"
+          test -s "$app/WebDist/app.js"
+          test -s "$app/WebDist/app.css"
+          test -s "$app/Assets.car"
+          xcrun vtool -show-build "$app/iFakeOS" | tee platform.txt
+          grep -q 'platform IOS$' platform.txt
+          otool -L "$app/iFakeOS" | grep SwiftUI
+          zip -qry iFakeOS.ipa Payload
+          unzip -tq iFakeOS.ipa
+          shasum -a 256 iFakeOS.ipa
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: iFakeOS-device
+          path: artifacts/iFakeOS.ipa
+      - name: Verify launch on an iPhone simulator
+        run: |
+          device=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; print(next(d["udid"] for k,v in sorted(json.load(sys.stdin)["devices"].items(), reverse=True) if "iOS-" in k for d in v if "iPhone" in d["name"]))')
+          xcrun simctl boot "$device"
+          xcodebuild -quiet -project iFakeOS.xcodeproj -scheme iFakeOS -configuration Debug \
+            -destination "platform=iOS Simulator,id=$device" -derivedDataPath DerivedData \
+            ONLY_ACTIVE_ARCH=YES build
+          xcrun simctl bootstatus "$device" -b
+          xcrun simctl install "$device" DerivedData/Build/Products/Debug-iphonesimulator/iFakeOS.app
+          xcrun simctl launch "$device" app.ifakeos.ios
+          sleep 9
+          xcrun simctl io "$device" screenshot artifacts/Launch.png
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: iFakeOS-launch
+          path: artifacts/Launch.png

@@ -1,0 +1,93 @@
+.mod-grid .homeGrid {
+  grid-template-columns: repeat(5, 1fr);
+}
+.mod-grid .homeGrid .appTile {
+  width: 70px;
+}
+.mod-grid .widgets {
+  grid-area: span 2 / 1 / auto / 6;
+}
+.mod-grid .homeGrid .appName {
+  max-width: 69px;
+}
+.mod-labels .springboard .appName,
+.mod-clean .pageTools .searchPill,
+.mod-minimal .lockTools {
+  display: none;
+}
+.mod-square .springboard .appTile :is(.webIcon, .themeIcon, .pkgIcon, .ios-app-icon),
+.mod-square .modSearch {
+  border-radius: 5px !important;
+}
+.mod-square .springboard .ios-app-icon [clip-path] {
+  clip-path: none;
+}
+.mod-glass .dock {
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+.mod-fifth .dock {
+  grid-template-columns: repeat(5, 1fr);
+}
+.mod-fifth .dock .appTile {
+  width: 70px;
+}
+.mod-fifth .dock .modSearch {
+  width: 60px;
+  height: 60px;
+  justify-content: center;
+  color: white;
+  border-radius: 14px;
+  background: linear-gradient(#679aff, #4730ca);
+}
+.lockTime small {
+  font: inherit;
+  font-size: 0.48em;
+  letter-spacing: -1px;
+}
+.mod-glow .lockTime {
+  text-shadow:
+    0 0 16px #8cefff,
+    0 0 34px #be77fb;
+}
+.mod-edge .springboard:not([inert]):after {
+  content: '';
+  position: absolute;
+  inset: 1px;
+  border-radius: 54px;
+  pointer-events: none;
+  box-shadow:
+    inset 0 2px 4px 1px #66ffff,
+    inset 0 -2px 8px #fa71ef,
+    inset 0 0 14px 3px #855bfe;
+}
+.mod-drift:not(.reduced) .springboard:not(.wiggle):not([inert]) .homeGrid .appTile {
+  animation: floatApp 3s ease-in-out infinite alternate;
+}
+.mod-drift .appTile:nth-child(even) {
+  animation-delay: -2s !important;
+}
+@keyframes floatApp {
+  from {
+    translate: 0 -3px;
+  }
+  to {
+    translate: 0 3px;
+  }
+}
+.mod-mono .appName {
+  font-family: ui-monospace, Consolas, monospace;
+}
+.mod-dots .springboard [data-app='messages']:after,
+.mod-dots .springboard [data-app='sileo']:after {
+  content: '';
+  position: absolute;
+  top: -3px;
+  left: calc(50% + 21px);
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #ff3344;
+  box-shadow: 0 1px 3px #0004;
+}

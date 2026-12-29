@@ -1,0 +1,11 @@
+node_modules/
+WebDist/
+Web/embedded.ts
+*.xcodeproj/
+DerivedData/
+artifacts/
+.DS_Store
+*.p12
+*.pem
+*.mobileprovision
+.env*
