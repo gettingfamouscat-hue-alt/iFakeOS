@@ -28,12 +28,17 @@ jobs:
           npm run build
           npm run check
       - name: Prepare the Xcode project
-        env:
-          HOMEBREW_NO_AUTO_UPDATE: "1"
         run: |
           xcodebuild -version
-          command -v xcodegen || brew install xcodegen
-          xcodegen generate
+          # Use the same universal XcodeGen release on Intel and Apple silicon.
+          tools="$RUNNER_TEMP/ifakeos-build-tools"
+          mkdir -p "$tools"
+          curl --proto '=https' --proto-redir '=https' -fsSL --retry 3 \
+            https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip \
+            -o "$tools/xcodegen.zip"
+          echo "85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b  $tools/xcodegen.zip" | shasum -a 256 -c -
+          ditto -x -k "$tools/xcodegen.zip" "$tools"
+          "$tools/xcodegen/bin/xcodegen" generate
           plutil -lint App/Info.plist
       - name: Build the arm64 iPhone app
         run: |
