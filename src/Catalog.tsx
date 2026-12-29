@@ -1,5 +1,6 @@
 import { useEffect, useState, useRef, type ReactNode } from 'react'
 import { onPhone } from './common'
+import { studioFor, StudioIcon } from './StudioRegistry'
 import { BatteryFull, Box, Layers, Package, Palette, RefreshCw, Search, X } from 'lucide-react'
 import {
   Empty,
@@ -98,6 +99,8 @@ export function CatalogSources({
 }
 
 function CatalogIcon({ item: p }: { item: CatalogItem }) {
+  const studio = studioFor(p)
+  if (studio) return <StudioIcon spec={studio} size={46} />
   const Icon =
     p.id === 'com.dpkg.arkrome'
       ? BatteryFull
@@ -120,6 +123,7 @@ function CatalogIcon({ item: p }: { item: CatalogItem }) {
 }
 
 type SearchProps = {
+  appsOnly?: boolean
   active: boolean
   online: boolean
   source: string
@@ -136,6 +140,7 @@ type SearchProps = {
 }
 
 export function CatalogSearch({
+  appsOnly = false,
   active,
   online,
   source,
@@ -244,7 +249,7 @@ export function CatalogSearch({
             search(v)
             reset()
           }}
-          placeholder="Name, identifier or category"
+          placeholder={appsOnly ? 'Search apps' : 'Name, identifier or category'}
         />
         {source ? (
           <button
@@ -257,7 +262,7 @@ export function CatalogSearch({
             {sourceTitle(source)}
             <X size={15} />
           </button>
-        ) : (
+        ) : appsOnly ? null : (
           <div className="segments">
             {['All', 'IPA', 'DEB'].map((x) => (
               <button

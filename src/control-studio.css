@@ -1,0 +1,123 @@
+.settingsApp .cs-options > .section {
+  margin: 0;
+}
+.settingsApp .cs-options > .cap {
+  margin: 23px 14px 7px;
+}
+.cs-preview {
+  pointer-events: none;
+  position: relative;
+  isolation: isolate;
+  height: 225px;
+  border-radius: 17px;
+  overflow: hidden;
+  background: #151046;
+  color: white;
+}
+.cs-preview::before,
+.cs-preview::after {
+  content: '';
+  position: absolute;
+  inset: -15%;
+  z-index: -1;
+}
+.cs-preview::before {
+  background: url(../public/wallpaper.png) center 56% / cover;
+  filter: blur(calc(var(--cs-blur) * 0.46)) saturate(135%);
+}
+.cs-preview::after {
+  background: rgba(15, 14, 28, var(--cs-shade));
+}
+.cs-example {
+  width: 333px;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0.47);
+}
+.cs-preview .connections > span {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+}
+.cs-preview .connections span:first-child {
+  background: #ffffff29;
+}
+.controlCenter.cs-custom {
+  background: linear-gradient(rgba(16, 16, 28, var(--cs-shade)), rgba(14, 12, 27, var(--cs-shade)));
+  -webkit-backdrop-filter: blur(var(--cs-blur)) saturate(135%);
+  backdrop-filter: blur(var(--cs-blur)) saturate(135%);
+}
+.cs-custom .ccGrid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: var(--cs-size);
+  gap: var(--cs-gap);
+}
+.cs-custom .ccGrid > * {
+  min-width: 0;
+  border-radius: var(--cs-radius);
+}
+.cs-custom .ccGrid > :not(.on) {
+  background: var(--cs-panel);
+}
+.cs-custom.cs-outline .ccGrid > * {
+  border-color: var(--cs-tint);
+  box-shadow:
+    inset 0 0 0 0.5px var(--cs-tint),
+    0 2px 7px #0002;
+}
+.cs-custom.cs-swap .ccPanel.player {
+  order: -1;
+}
+.cs-custom.cs-left .ccSlider {
+  grid-row: 3 / span 2;
+}
+.cs-custom.cs-left .ccSlider[data-slider='brightness'] {
+  grid-column: 1;
+}
+.cs-custom.cs-left .ccSlider[data-slider='volume'] {
+  grid-column: 2;
+}
+.cs-custom .connections .blue,
+.cs-custom.cs-unified .connections :is(.orange, .green) {
+  background: var(--cs-tint);
+  color: var(--cs-ink);
+}
+.cs-custom.cs-tinted .ccSlider > span {
+  background: var(--cs-tint);
+}
+.cs-custom.cs-tinted .ccSlider svg {
+  color: var(--cs-ink);
+}
+.cs-custom .ccSlider[data-low='true'] svg {
+  color: white;
+  filter: drop-shadow(0 1px 2px #0008);
+}
+.cs-custom .ccSlider b {
+  position: absolute;
+  top: 18px;
+  border-radius: 12px;
+  padding: 4px 6px;
+  background: #14152696;
+  color: white;
+  font-size: 12px;
+  letter-spacing: -0.2px;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.cs-custom .cs-action {
+  flex-direction: column;
+  gap: 5px;
+}
+.cs-custom .cs-action:has(small) svg {
+  width: 24px;
+  height: 24px;
+}
+.cs-action small {
+  font-size: 10.5px;
+  font-weight: 560;
+  letter-spacing: -0.2px;
+  line-height: 1;
+}

@@ -268,8 +268,22 @@
   color: white;
   justify-content: space-between;
 }
-.modify-scroll section .modify-reset {
-  color: #ff5248;
+.modify-scroll section label {
+  min-height: 46px;
+  display: flex;
+  color: white;
+  align-items: center;
+  gap: 6px;
+  margin-left: 15px;
+  padding-right: 15px;
+  border-top: 0.6px solid #545458a6;
+}
+.modify-scroll select {
+  color: var(--md-violet);
+  color-scheme: dark;
+  text-align: right;
+  cursor: pointer;
+  margin-left: auto;
 }
 .modify-scroll [role='switch'] i {
   display: block;

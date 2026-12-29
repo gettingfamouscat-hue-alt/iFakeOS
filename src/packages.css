@@ -12,6 +12,48 @@
 .sileo {
   --accent: #00a99d;
 }
+.hueFeature {
+  display: flex;
+  position: relative;
+  width: 100%;
+  min-height: 174px;
+  align-items: flex-end;
+  justify-content: space-between;
+  border-radius: 20px;
+  padding: 18px;
+  gap: 14px;
+  overflow: hidden;
+  text-align: left;
+  color: white;
+  font-size: 14px;
+  background:
+    radial-gradient(ellipse at 102% -35%, #ffd296 0 28%, transparent 29%),
+    radial-gradient(ellipse at 90% -60%, #ff6c82 0 50%, transparent 51%),
+    radial-gradient(ellipse at 100% -55%, #c449d2 0 62%, transparent 63%),
+    linear-gradient(126deg, #2045c3, #6a39cd 66%, #b22894);
+}
+.hueFeature > svg {
+  position: absolute;
+  top: 16px;
+  right: 18px;
+  transform: rotate(-14deg);
+}
+.hueFeature small {
+  font-weight: 700;
+  letter-spacing: 0.55px;
+  opacity: 0.9;
+  font-size: 11px;
+}
+.hueFeature strong {
+  display: block;
+  font-weight: 750;
+  font-size: 34px;
+  letter-spacing: -1px;
+}
+.hueFeature .getPill {
+  color: #4431b4;
+  background: white;
+}
 .pkgBody {
   padding: 64px 18px 40px;
   flex: 1;
@@ -333,6 +375,38 @@
 }
 .nativeNotice button:last-child {
   font-weight: 600;
+}
+.websiteLink {
+  margin: 0 0 14px;
+  padding: 15px;
+  font-size: 15px;
+  text-align: left;
+}
+.websiteLink p {
+  color: var(--muted);
+  margin: 6px 0 10px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.websiteLink input {
+  user-select: text;
+  width: 100%;
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: var(--fill);
+}
+.websiteLink button {
+  color: var(--blue);
+  width: auto;
+  height: 34px;
+  margin: 6px 15px 0 0;
+  border: none;
+}
+.nativeNotice .websiteLink {
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  padding-bottom: 3px;
+  margin-bottom: 6px;
 }
 .compatNote {
   font-size: 14px;

@@ -6,7 +6,15 @@ import {unzipSync} from 'fflate'
 const data = async path => 'data:application/octet-stream;base64,'+(await readFile('Resources/'+path)).toString('base64')
 const hue='Examples/Hue.ipa'
 const assets={catalogURL:await data('catalog.json.gz'),hueURL:await data(hue),themeURL:await data('Examples/Sample Theme.deb')}
-await writeFile('Web/embedded.ts',Object.entries(assets).map(([name,url])=>'export const '+name+':string='+JSON.stringify(url)).join('\n'))
+const studioPackages = await Promise.all(['Home', 'Dock', 'Lock', 'Control', 'Color'].map(async area => ({
+  id: 'app.ifakeos.' + area.toLowerCase() + 'studio',
+  name: area + ' Studio',
+  url: await data('Examples/' + area + ' Studio.deb'),
+})))
+await writeFile('Web/embedded.ts', [
+  ...Object.entries(assets).map(([name,url])=>'export const '+name+':string='+JSON.stringify(url)),
+  'export const studioPackages = ' + JSON.stringify(studioPackages),
+].join('\n'))
 await mkdir('WebDist',{recursive:true})
 await build({
   entryPoints:['Web/index.ts'],outfile:'WebDist/app.js',

@@ -86,7 +86,19 @@ export const onPhone = window.device?.iphone === true
 export const isModify = (p: Manifest | undefined) =>
   p?.type === 'ipa' && p.id === 'app.m0d1fy.ios' && /^1\.[01](?:\.|$)/.test(p.version)
 export const canOpen = (p: Manifest | undefined) => isModify(p) || !!p?.webApp
+export function webVersion(item: Manifest) {
+  if (onPhone || item.type !== 'ipa' || canOpen(item)) return ''
+  try {
+    const raw = localStorage.getItem('site.' + item.sha256)
+    if (!raw) return ''
+    const url = new URL(raw)
+    return url.protocol === 'https:' && !url.username && !url.password ? url.href : ''
+  } catch {
+    return ''
+  }
+}
 export const labels: Record<string, string> = {
+  appstore: 'App Store',
   sileo: 'Sileo',
   zebra: 'Zebra',
   cert: 'Cert Hub',

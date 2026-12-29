@@ -10,7 +10,8 @@ import {
   LogOut,
   Paintbrush,
   RefreshCw,
-  RotateCcw,
+  Settings,
+  Sparkles,
   Smile,
 } from 'lucide-react'
 import './modify.css'
@@ -37,13 +38,18 @@ type Props = {
   close: () => void
   pick: () => void
   patch: (v: Partial<ModifyPrefs>) => void
+  enabled: boolean
+  manager: string
+  logo: string
+  count: number
+  config: (v: Partial<{ enabled: boolean; manager: string; logo: string }>) => void
   prefs: ModifyPrefs
   icon: string | null
   version: string
 }
 type Stage = 'home' | 'progress' | 'blackout' | 'reboot' | 'panel' | 'prank' | 'reveal'
 type Mod = Exclude<keyof ModifyPrefs, 'booted'>
-const sections: [string, [Mod, string, string?][]][] = [
+export const sections: [string, [Mod, string, string?][]][] = [
   [
     'Home Screen',
     [
@@ -73,7 +79,6 @@ const sections: [string, [Mod, string, string?][]][] = [
     ],
   ],
 ]
-const keys = sections.flatMap(([, mods]) => mods.map(([key]) => key))
 export const modifyDefaults: ModifyPrefs = {
   booted: false,
   grid: false,
@@ -112,7 +117,7 @@ function message(percent: number) {
   if (percent < 16) return 'Checking compatibility'
   if (percent < 34) return 'Preparing environment'
   if (percent < 57) return 'Loading modules'
-  if (percent < 77) return 'Installing tweaks'
+  if (percent < 77) return 'Preparing tweak settings'
   if (percent < 93) return 'Refreshing interface'
   return 'Restarting…'
 }
@@ -235,13 +240,26 @@ const stickers = [
 ]
 const colors = ['#59f2f7', '#b385ff', '#ff9500', '#ff2d55', '#59f2f7', '#ffcc00']
 
-export function Modify({ active, open, close, pick, patch, prefs, icon, version }: Props) {
+export function Modify({
+  active,
+  open,
+  close,
+  pick,
+  patch,
+  prefs,
+  icon,
+  version,
+  enabled,
+  manager,
+  logo,
+  config,
+  count,
+}: Props) {
   const [stage, setStage] = useState<Stage>(prefs.booted ? 'panel' : 'home')
   const [percent, setPercent] = useState(0)
   const [about, setAbout] = useState(false)
   const patchRef = useRef(patch)
   patchRef.current = patch
-  const count = keys.filter((key) => prefs[key]).length
   const running = stage === 'progress'
   const prank = stage === 'prank'
 
@@ -318,7 +336,13 @@ export function Modify({ active, open, close, pick, patch, prefs, icon, version 
       )}
       {stage === 'reboot' && (
         <div className="modify-restart">
-          <Mark icon={icon} />
+          {logo === 'Sparkles' ? (
+            <Sparkles color="#c6a7ff" size={96} />
+          ) : logo === 'Settings' ? (
+            <Settings size={96} />
+          ) : (
+            <Mark icon={icon} />
+          )}
           <div role="progressbar" aria-label="Starting m0d1fy" aria-valuenow={Math.floor(percent)}>
             <div style={{ width: percent + '%' }} />
           </div>
@@ -342,7 +366,8 @@ export function Modify({ active, open, close, pick, patch, prefs, icon, version 
                 <div>
                   <strong>Jailbreak active</strong>
                   <small>
-                    iOS 27.2.1 · {count} {count === 1 ? 'tweak' : 'tweaks'} enabled
+                    iFakeOS ·{' '}
+                    {enabled ? count + ' active ' + (count === 1 ? 'tweak' : 'tweaks') : 'Tweaks paused'}
                   </small>
                 </div>
                 <CircleCheck fill="#30d158" color="#1c1c1e" size={28} />
@@ -352,43 +377,50 @@ export function Modify({ active, open, close, pick, patch, prefs, icon, version 
                 Respring
               </button>
             </section>
-            <p>Changes are simulated inside iFakeOS. Return Home to see them.</p>
-            {sections.map(([title, mods]) => (
-              <div key={title}>
-                <h2>{title}</h2>
-                <section>
-                  {mods.map(([key, name, detail]) => (
-                    <button
-                      key={key}
-                      role="switch"
-                      aria-label={name}
-                      aria-checked={prefs[key]}
-                      data-mod={key}
-                      onClick={() => patch({ [key]: !prefs[key] })}
-                    >
-                      <span>
-                        {name}
-                        {detail && <small>{detail}</small>}
-                      </span>
-                      <i />
-                    </button>
-                  ))}
-                </section>
-              </div>
-            ))}
-            <h2>iFakeOS</h2>
+            <p>Install tweaks in {manager}, then customize them in Settings. Changes stay inside iFakeOS.</p>
+            <h2>Environment</h2>
             <section>
-              <button onClick={() => open('sileo')}>
+              <button role="switch" aria-checked={enabled} onClick={() => config({ enabled: !enabled })}>
+                <span>Tweak Injection</span>
+                <i />
+              </button>
+              <label>
+                Package Manager
+                <select
+                  aria-label="Package Manager"
+                  value={manager}
+                  onChange={(e) => config({ manager: e.target.value })}
+                >
+                  <option>Sileo</option>
+                  <option>Zebra</option>
+                </select>
+              </label>
+              <label>
+                Boot Logo
+                <select
+                  aria-label="Boot Logo"
+                  value={logo}
+                  onChange={(e) => config({ logo: e.target.value })}
+                >
+                  <option>m0d1fy</option>
+                  <option>Settings</option>
+                  <option>Sparkles</option>
+                </select>
+              </label>
+            </section>
+            <h2>Packages</h2>
+            <section>
+              <button onClick={() => open('browse:' + manager.toLowerCase())}>
                 <Box />
-                Open Sileo
+                Open {manager}
               </button>
               <button onClick={pick}>
                 <FilePlus2 />
                 Import IPA or DEB
               </button>
-              <button onClick={() => open('settings')}>
+              <button onClick={() => open('tweaks')}>
                 <Paintbrush />
-                Wallpaper &amp; icons
+                Tweak Settings
               </button>
               <button onClick={() => open('lock')}>
                 <LockKeyhole />
@@ -404,10 +436,6 @@ export function Modify({ active, open, close, pick, patch, prefs, icon, version 
               <button onClick={() => setStage('home')}>
                 <LogOut />
                 Return to launcher
-              </button>
-              <button className="modify-reset" onClick={() => patch({ ...modifyDefaults, booted: true })}>
-                <RotateCcw />
-                Reset appearance
               </button>
             </section>
           </div>

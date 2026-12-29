@@ -1,39 +1,27 @@
 import { useState } from 'react'
 import {
-  Airplay,
   Bluetooth,
   Camera,
   Check,
   ChevronLeft,
   CircleUserRound,
-  Flashlight,
   Keyboard,
   Moon,
   Monitor,
-  Pause,
   Plane,
-  Play,
-  Power,
-  Radio,
-  SkipBack,
-  SkipForward,
   Sun,
-  Volume2,
   Wallpaper,
   Wifi,
-  Calculator,
   Layers,
   LockKeyhole,
   PackageOpen,
-  Timer,
   BatteryMedium,
-  BellOff,
-  Bell,
 } from 'lucide-react'
 import { Filter, Row, Toggle, bytes, type AppProps, type Manifest } from './common'
 import { Icon } from './Icon'
 import { onPhone } from './common'
-import type { useMusic } from './Music'
+import { TweakEntry, TweakPage, tweakMatches, type StudioState } from './Studios'
+import { studios } from './StudioRegistry'
 import './system.css'
 
 export const defaults = {
@@ -85,6 +73,9 @@ function symbol(C: typeof Wifi, color: string) {
   )
 }
 export function Settings({
+  studio,
+  startAt,
+  background,
   s,
   patch,
   photo,
@@ -95,6 +86,9 @@ export function Settings({
   theme,
   setTheme,
 }: {
+  studio: StudioState
+  startAt: string
+  background: React.ReactNode
   theme: string
   setTheme: (id: string) => void
   photo: string
@@ -102,7 +96,7 @@ export function Settings({
   notify: AppProps['notify']
   reset: () => void
 } & System) {
-  const [section, enter] = useState('')
+  const [section, enter] = useState(startAt)
   const [q, search] = useState('')
   const [clear, ask] = useState(false)
   const main = [
@@ -136,7 +130,16 @@ export function Settings({
   )
   return (
     <div className="screen scroll settingsApp" key={section}>
-      {section ? (
+      {section === 'Tweaks' || section === 'Quick Tweaks' || studios.some((t) => t.name === section) ? (
+        <TweakPage
+          state={studio}
+          section={section}
+          enter={enter}
+          open={open}
+          wallpaper={section === 'Color Studio' ? <WallpaperLayer wall={s.wall} photo={photo} /> : background}
+          clock24={s.clock24}
+        />
+      ) : section ? (
         <>
           <div className="subnav">
             <button onClick={() => enter('')}>
@@ -160,7 +163,7 @@ export function Settings({
                   }
                 />
                 <Row title="Model Name" detail="iPhone 15 Pro" />
-                <Row title="Simulator" detail="iFakeOS 1.0" />
+                <Row title="Simulator" detail="iFakeOS 1.1" />
                 <Row title="Interface" detail="iOS 18" />
               </div>
               <div className="section">
@@ -396,167 +399,15 @@ export function Settings({
               </div>
             </>
           )}
+          <TweakEntry state={studio} enter={enter} query={q} />
           {group(0, 5)}
           {group(5, 8)}
-          {q && !main.some(([k]) => k.toLowerCase().includes(q.toLowerCase())) && (
-            <p className="foot">No settings found</p>
-          )}
+          {q &&
+            !tweakMatches(studio, q) &&
+            !main.some(([k]) => k.toLowerCase().includes(q.toLowerCase())) && (
+              <p className="foot">No settings found</p>
+            )}
         </>
-      )}
-    </div>
-  )
-}
-export function ControlCenter({
-  s,
-  patch,
-  player,
-  open,
-  dismiss,
-  lock,
-}: { player: ReturnType<typeof useMusic>; dismiss: () => void; lock: () => void } & System) {
-  const [power, more] = useState(false)
-  return (
-    <div className="screen controlCenter" onClick={dismiss}>
-      <div className="ccHead">
-        <button aria-label="Lock" onClick={lock}>
-          <LockKeyhole size={19} />
-        </button>
-        <span>{s.airplane ? 'Airplane Mode' : s.name || 'iPhone'}</span>
-        <button
-          aria-label="Power"
-          onClick={(e) => {
-            e.stopPropagation()
-            more(!power)
-          }}
-        >
-          <Power size={19} />
-        </button>
-      </div>
-      {power ? (
-        <div className="powerMenu" onClick={(e) => e.stopPropagation()}>
-          {[
-            ['Lock Screen', lock],
-            ['Minimize', () => window.device.window('minimize')],
-            ['Full Screen', () => window.device.window('fullscreen')],
-            ['Quit iFakeOS', () => window.device.window('quit')],
-            ['Cancel', () => more(false)],
-          ]
-            .filter(([t]) => !onPhone || t === 'Lock Screen' || t === 'Cancel')
-            .map(([t, fn]) => (
-              <button onClick={fn as () => void} key={String(t)}>
-                {String(t)}
-              </button>
-            ))}
-        </div>
-      ) : (
-        <div className="ccGrid" onClick={(e) => e.stopPropagation()}>
-          <div className="ccPanel connections">
-            <button
-              aria-label="Airplane Mode"
-              className={s.airplane ? 'orange' : ''}
-              onClick={() => patch({ airplane: !s.airplane, wifi: s.airplane })}
-            >
-              <Plane style={{ transform: 'rotate(45deg)' }} fill="currentColor" />
-            </button>
-            <button
-              aria-label="Mobile data"
-              className={!s.airplane ? 'green' : ''}
-              onClick={() => patch({ airplane: !s.airplane })}
-            >
-              <Radio />
-            </button>
-            <button
-              aria-label="Wi-Fi"
-              className={s.wifi ? 'blue' : ''}
-              onClick={() => patch({ wifi: !s.wifi })}
-            >
-              <Wifi />
-            </button>
-            <button
-              aria-label="Bluetooth"
-              className={s.bluetooth ? 'blue' : ''}
-              onClick={() => patch({ bluetooth: !s.bluetooth })}
-            >
-              <Bluetooth />
-            </button>
-          </div>
-          <div className="ccPanel player">
-            <button aria-label="Music" onClick={() => open('music')}>
-              <Icon id="music" size={38} />
-              <Airplay size={18} />
-            </button>
-            <button className="trackName" onClick={() => open('music')}>
-              {player.track || 'Not Playing'}
-            </button>
-            <div>
-              <button aria-label="Previous" disabled={!player.track} onClick={player.previous}>
-                <SkipBack />
-              </button>
-              <button aria-label="Play or pause" onClick={player.track ? player.toggle : () => open('music')}>
-                {player.playing ? <Pause /> : <Play />}
-              </button>
-              <button aria-label="Next" disabled={!player.track} onClick={player.next}>
-                <SkipForward />
-              </button>
-            </div>
-          </div>
-          <button
-            className={'ccTile ' + (s.silent ? 'on red' : '')}
-            aria-label="Silent Mode"
-            onClick={() => patch({ silent: !s.silent })}
-          >
-            {s.silent ? <BellOff /> : <Bell />}
-          </button>
-          <button
-            className={'ccTile ' + (s.dark ? 'on' : '')}
-            aria-label="Dark Mode"
-            onClick={() => patch({ dark: !s.dark })}
-          >
-            <span className="contrast" />
-          </button>
-          {(['brightness', 'volume'] as const).map((key) => (
-            <label key={key} className="ccSlider">
-              <span style={{ height: s[key] * 100 + '%' }} />
-              {key === 'brightness' ? <Sun /> : <Volume2 />}
-              <input
-                type="range"
-                aria-label={key}
-                min={key === 'brightness' ? 0.2 : 0}
-                max={1}
-                step={0.01}
-                value={s[key]}
-                onChange={(e) => patch({ [key]: +e.target.value })}
-              />
-            </label>
-          ))}
-          <button className={'ccFocus ' + (s.focus ? 'on' : '')} onClick={() => patch({ focus: !s.focus })}>
-            <Moon fill="currentColor" />
-            {s.focus ? 'Do Not Disturb' : 'Focus'}
-          </button>
-          <button
-            className={'ccTile ' + (s.flash ? 'on' : '')}
-            aria-label="Flashlight"
-            onClick={() => patch({ flash: !s.flash })}
-          >
-            <Flashlight />
-          </button>
-          <button
-            className="ccTile"
-            aria-label="Timer"
-            onClick={() => {
-              open('clock')
-              setTimeout(() => window.dispatchEvent(new Event('open-timer')), 80)
-            }}
-          >
-            <Timer />
-          </button>
-          <button className="ccTile" aria-label="Calculator" onClick={() => open('calculator')}>
-            <Calculator />
-          </button>
-          <button className="ccTile" aria-label="Camera" onClick={() => open('camera')}>
-            <Camera />
-          </button>
-        </div>
       )}
     </div>
   )

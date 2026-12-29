@@ -1,0 +1,158 @@
+.studioBadge {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  color: white;
+  box-shadow: inset 0 1px 1px #ffffff48;
+}
+.studioHeading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.studioHeading button {
+  font-size: 15px;
+  color: var(--accent);
+}
+.studioShelf .packageRow {
+  gap: 10px;
+  padding: 10px 12px;
+}
+.studioShelf .packageRow small {
+  font-size: 12px;
+  line-height: 1.22;
+  margin-top: 3px;
+}
+.studioShelf .getPill {
+  font-size: 13px;
+}
+.tweakEntry .rowIcon,
+.quickBadge {
+  background: linear-gradient(145deg, #bd77fc, #6740d9);
+}
+.settingsApp:has(.studioPage) {
+  scroll-padding: 115px 0 42px;
+}
+.studioPage .subnav {
+  position: sticky;
+  top: -63px;
+  z-index: 4;
+  height: 106px;
+  margin: -63px -17px 0;
+  padding-top: 55px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+.studioPage .subnav button {
+  left: 9px;
+  min-height: 40px;
+}
+.studioPage .cap + .section,
+.studioPage .section + .foot {
+  margin-top: 7px;
+}
+.studioPage .section:has(+ .foot) {
+  margin-bottom: 7px;
+}
+.studioPage .section .detail {
+  font-size: 16px;
+}
+.studioPage .studioActions {
+  margin: 13px 0;
+}
+.studioActions .row:nth-child(2) {
+  color: var(--blue);
+}
+.studioPaused {
+  margin-top: 12px;
+  display: block;
+  width: 100%;
+  padding: 11px;
+  font-size: 14px;
+  background: var(--fill);
+  color: var(--blue);
+  border-radius: 12px;
+}
+.studioChoice input {
+  width: 55%;
+  text-align: right;
+  color: var(--muted);
+  margin-left: auto;
+}
+.studioSample {
+  height: 140px;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  padding: 12px;
+  border-radius: 17px;
+}
+.studioTile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  position: relative;
+  text-shadow: 0 1px 3px #0007;
+}
+.studioTile span {
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.studioClip {
+  overflow: hidden;
+}
+.studioClip svg > g[clip-path],
+.studioShape .springboard .appTile .ios-app-icon > g[clip-path] {
+  clip-path: none;
+}
+.studioDock {
+  display: grid;
+  align-items: center;
+  justify-items: center;
+  position: relative;
+  width: 100%;
+}
+.wallOverlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.chassis.studioLayout .homeGrid {
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  grid-auto-rows: var(--pitch);
+}
+.studioLayout .homeGrid .appTile,
+.studioLayout .homeGrid .appName {
+  max-width: 100%;
+}
+.studioLayout .homeGrid .widgets {
+  grid-area: span 2 / 1 / auto / -1;
+}
+.swapWidgets .homeGrid .widgets {
+  flex-direction: row-reverse;
+}
+.studioLayout .homeGrid .appName {
+  font-size: var(--label-size);
+  font-family: var(--label-font);
+  color: var(--label-color);
+}
+.flatLabels .homeGrid .appName {
+  text-shadow: none;
+}
+.studioShape .springboard .appTile :is(.webIcon, .themeIcon, .pkgIcon, .ios-app-icon) {
+  border-radius: var(--shape) !important;
+  overflow: hidden;
+}
+.studioFilter .springboard .appTile > :is(.webIcon, .themeIcon, .pkgIcon, .ios-app-icon, .studioBadge) {
+  filter: var(--icon-filter);
+}
+.studioLayout.mod-dots .springboard [data-app]:after {
+  left: auto;
+  right: 2px;
+}

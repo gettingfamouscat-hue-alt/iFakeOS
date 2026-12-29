@@ -1,7 +1,7 @@
 import { sha256 } from '@noble/hashes/sha256'
 import { bytesToHex } from '@noble/hashes/utils'
 import type { CatalogItem, CatalogResult, Manifest } from '../src/common'
-import { catalogURL, hueURL, themeURL } from './embedded'
+import { catalogURL, hueURL, themeURL, studioPackages } from './embedded'
 import { gzipData, readDeb, readIPA } from './archives'
 
 const MiB = 1024 * 1024
@@ -18,6 +18,13 @@ const hueHash = digest(hue)
 const examples = [
   { id: 'example.ifakeos.hue', name: 'Hue', type: 'ipa', section: 'Apps', bytes: hue },
   { id: 'com.example.theme', name: 'Sample Theme', type: 'deb', section: 'Themes', bytes: theme },
+  ...studioPackages.map(({ id, name, url }) => ({
+    id,
+    name,
+    type: 'deb' as const,
+    section: 'Tweaks',
+    bytes: embedded(url),
+  })),
 ] as const
 
 // Keep large archives separate from the manifests so listing the library

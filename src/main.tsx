@@ -3,17 +3,13 @@ import { useRef, useState, useEffect, type PointerEvent as Touch } from 'react'
 import './base.css'
 import {
   BellOff,
-  Camera,
   ChevronRight,
-  Flashlight,
   Grid2X2,
-  Lock,
   Moon,
   Plane,
   Search,
   X,
   Trash2,
-  LockOpen,
   SquarePen,
   AudioLines,
   ArrowUp,
@@ -32,14 +28,19 @@ import {
   type Link,
   type Manifest,
 } from './common'
-import { ControlCenter, Settings, Shortcuts, WallpaperLayer, defaults, type Prefs } from './System'
+import { useStudios } from './Studios'
+import { studios, studioFor } from './StudioRegistry'
+import { ControlCenter } from './ControlStudio'
+import { LockFace, LockTools } from './LockStudio'
+import { appearanceVars, homeSize, dockSize, customWallpaper, dockStyle, shortcutId } from './Appearance'
+import { Settings, Shortcuts, WallpaperLayer, defaults, type Prefs } from './System'
 import { Month, WeatherApp, WeatherWidget, useWeather } from './Weather'
-import { Manager, PackageIcon, PackageSheet, CertHub, WebInterface, type Preview } from './Packages'
+import { AppStore, Manager, PackageIcon, PackageSheet, CertHub, WebInterface, type Preview } from './Packages'
 import { Safari, Maps } from './Safari'
 import { Utility } from './Utilities'
 import { useSwipe } from './useSwipe'
 import { Modify, modifyDefaults as originalLook, type ModifyPrefs } from './Modify'
-import { onPhone, isModify, canOpen } from './common'
+import { onPhone, isModify, canOpen, webVersion } from './common'
 import './effects.css'
 import { Gallery } from './Gallery'
 import { Communications } from './Communications'
@@ -162,7 +163,22 @@ function App() {
   const [libraryList, showLibraryList] = useState(false)
   const [items, update] = useState<Manifest[]>([])
   const [mod, setMod] = useSaved<ModifyPrefs>('modify.appearance', originalLook)
-  const applied = items.some(isModify) ? mod : originalLook
+  const studio = useStudios(items, mod, (changes) => setMod((v) => ({ ...v, ...changes })))
+  const applied = studio.live
+  const homePrefs = studio.active('home'),
+    dockPrefs = studio.active('dock'),
+    colorPrefs = studio.active('color'),
+    lockPrefs = studio.active('lock')
+  const [settingsTarget, showSettings] = useState({ section: '', key: 0 })
+  const [managerKey, refreshManager] = useState({ sileo: 0, zebra: 0 })
+  const showWidgets = homePrefs && homePrefs.widgets !== 'System' ? homePrefs.widgets !== 'Hidden' : s.widgets
+  const dockApps = dockPrefs?.slots || dock
+  const wallpaper = (
+    <>
+      <WallpaperLayer wall={s.wall} photo={photo} />
+      {colorPrefs && <div className="wallOverlay" style={customWallpaper(colorPrefs)} />}
+    </>
+  )
   const effects = Object.entries(applied)
     .filter(([, on]) => on)
     .map(([key]) => 'mod-' + key)
@@ -185,15 +201,18 @@ function App() {
   const locked = pane === 'lock' || pane === 'notifications'
   const visible = pane === 'home' && !preview && !drag
   const home = !app && visible
-  const apps = items.map((v) => 'package:' + v.id)
-  const extras = [...apps, ...links.map((l) => l.id)]
-  const all = [...order, ...dock, ...extras]
+  const apps = items.filter((p) => !studioFor(p)).map((v) => 'package:' + v.id)
+  // Keep the store beside sideloaded apps without creating an otherwise empty page.
+  const hasApps = items.some((v) => v.type === 'ipa')
+  const extras = [...(hasApps ? ['appstore'] : []), ...apps, ...links.map((l) => l.id)]
+  const all = [...order, ...dock, ...(!hasApps ? ['appstore'] : []), ...extras]
   const extraPages = Math.ceil(extras.length / 24)
   const pager = useSwipe(pane, page, extraPages, home, s.motion, next)
   const overrides = items.find((i) => i.sha256 === theme)?.themeIcons
   const byId = (id: string) => items.find((x) => 'package:' + x.id === id)
   const webLink = (id: string) => links.find((x) => x.id === id)
-  const title = (id: string) => labels[id] || byId(id)?.name || webLink(id)?.name || id
+  const originalTitle = (id: string) => labels[id] || byId(id)?.name || webLink(id)?.name || id
+  const title = (id: string) => homePrefs?.aliases[id]?.trim() || originalTitle(id)
   function notify(message: string, save = true) {
     if (save) saveNotices((list) => [{ text: message, time: Date.now() }, ...list].slice(0, 14))
     if (s.focus && save) return
@@ -236,17 +255,58 @@ function App() {
     select('')
     dismiss()
   }
-  function open(id: string, source?: HTMLElement) {
+  function open(id: string, source?: HTMLElement): void {
+    if (id === 'tweaks' || id.startsWith('tweak:')) {
+      const t = studio.installed.find((t) => id === 'tweak:' + t.key)
+      showSettings((prev) => ({ section: t?.name || 'Tweaks', key: prev.key + 1 }))
+      return open('settings')
+    }
+    if (id.startsWith('view:')) {
+      if (id === 'view:lock') return lock()
+      if (id === 'view:control') return panel('center')
+      homeScreen()
+      go(0)
+      return
+    }
+    if (id === 'browse:sileo' || id === 'browse:zebra') {
+      const manager = id === 'browse:sileo' ? 'sileo' : 'zebra'
+      refreshManager((keys) => ({ ...keys, [manager]: keys[manager] + 1 }))
+      return open(manager)
+    }
+    if (id.startsWith('get:')) {
+      const spec = studios.find((t) => id === 'get:' + t.key)
+      const manager = studio.system.manager.toLowerCase()
+      open('browse:' + manager)
+      const request = ++serial.current
+      window.device
+        .searchPackages('', 'Bundled', 0)
+        .then((data) => {
+          if (request !== serial.current) return
+          const item = data.items.find((p) => spec && studioFor(p) === spec)
+          if (item?.available) void inspect({ key: item.key })
+          else notify('This tweak is unavailable.')
+        })
+        .catch((e) => notify(errorText(e)))
+      return
+    }
+    if (id.startsWith('manage:')) {
+      const p = items.find((item) => 'manage:' + studioFor(item)?.key === id)
+      if (p) review(p)
+      return
+    }
     const p = byId(id),
       l = webLink(id)
     dismiss()
-    if (p && !canOpen(p)) {
-      review(p.type === 'ipa' ? { unsupported: p } : p)
+    const tweak = studioFor(p)
+    if (tweak) return open('tweak:' + tweak.key)
+    const website = p ? webVersion(p) : l?.url
+    if (website) {
+      open('safari')
+      setTimeout(() => window.dispatchEvent(new CustomEvent('safari-link', { detail: website })), 90)
       return
     }
-    if (l) {
-      open('safari')
-      setTimeout(() => window.dispatchEvent(new CustomEvent('safari-link', { detail: l.url })), 90)
+    if (p && !canOpen(p)) {
+      review(p.type === 'ipa' ? { unsupported: p } : p)
       return
     }
     if (!labels[id] && !canOpen(p)) return
@@ -398,6 +458,7 @@ function App() {
         e.metaKey ||
         e.altKey ||
         e.target instanceof HTMLInputElement ||
+        e.target instanceof HTMLSelectElement ||
         e.target instanceof HTMLTextAreaElement ||
         preview
       )
@@ -579,6 +640,8 @@ function App() {
     noClick.current = true
   }
   function icon(id: string, size = 60) {
+    if (homePrefs?.icons[id] && labels[homePrefs.icons[id]])
+      return <Icon id={homePrefs.icons[id]} size={size} date={now} />
     const p = byId(id),
       l = webLink(id)
     if (overrides?.[id])
@@ -592,10 +655,11 @@ function App() {
       )
     return <Icon id={id} size={size} date={now} />
   }
-  function tile(id: string, inDock = false) {
+  function tile(id: string, inDock = false, customKey?: string) {
+    const size = inDock ? (dockPrefs ? dockSize(dockPrefs) : 60) : homePrefs ? homeSize(homePrefs) : 60
     return (
       <button
-        key={id}
+        key={customKey || id}
         aria-label={title(id)}
         data-app={id}
         className={'appTile ' + (swap === id ? 'swap' : '')}
@@ -612,7 +676,7 @@ function App() {
           }
         }}
       >
-        {icon(id)}
+        {icon(id, size)}
         {!inDock && <span className="appName">{title(id)}</span>}
       </button>
     )
@@ -639,16 +703,31 @@ function App() {
           pick={pick}
           patch={(changes) => setMod((v) => ({ ...v, ...changes }))}
           prefs={mod}
+          enabled={studio.system.enabled}
+          config={studio.config}
+          count={studio.installed.filter((t) => studio.active(t.key)).length}
+          logo={studio.system.logo}
+          manager={studio.system.manager}
           icon={bundle.icon}
           version={bundle.version}
         />
       )
     if (bundle?.webApp) return <WebInterface key={bundle.sha256} item={bundle} active={props.active} />
     switch (id) {
+      case 'appstore':
+        return <AppStore {...props} {...pkg} online={s.wifi} getPackage={(key) => inspect({ key })} />
       case 'sileo':
       case 'zebra':
       case 'files':
-        return <Manager {...props} {...pkg} online={s.wifi} getPackage={(key) => inspect({ key })} />
+        return (
+          <Manager
+            key={id === 'files' ? 0 : managerKey[id]}
+            {...props}
+            {...pkg}
+            online={s.wifi}
+            getPackage={(key) => inspect({ key })}
+          />
+        )
       case 'cert':
         return <CertHub {...props} {...pkg} online={s.wifi} />
       case 'safari':
@@ -669,6 +748,10 @@ function App() {
       case 'settings':
         return (
           <Settings
+            key={settingsTarget.key}
+            startAt={settingsTarget.section}
+            studio={studio}
+            background={wallpaper}
             {...sys}
             theme={theme}
             setTheme={setTheme}
@@ -707,10 +790,12 @@ function App() {
     }
   }
   const matches = all
-    .filter((id) => title(id).toLowerCase().includes(term.trim().toLowerCase()))
+    .filter((id) =>
+      [title(id), originalTitle(id)].some((name) => name.toLowerCase().includes(term.trim().toLowerCase())),
+    )
     .sort((a, b) => title(a).localeCompare(title(b)))
   const groups: [string, string[]][] = [
-    ['Suggestions', Array.from(new Set([...recents, 'safari', 'camera', 'clock', 'notes'])).slice(0, 4)],
+    ['Suggestions', Array.from(new Set([...recents, 'appstore', 'safari', 'camera', 'clock'])).slice(0, 4)],
     ...(extras.length ? [['Recently Added', extras.slice(0, 4)] as [string, string[]]] : []),
     ['Packages', ['sileo', 'zebra', 'cert', 'files']],
     ['Social', ['phone', 'messages', 'contacts', 'safari']],
@@ -735,13 +820,21 @@ function App() {
       <div
         className={
           'chassis ' +
+          (homePrefs ? 'studioLayout ' : '') +
+          (homePrefs?.shape && homePrefs.shape !== 'Original' ? 'studioShape ' : '') +
+          (homePrefs?.widgets === 'Reversed' ? 'swapWidgets ' : '') +
+          (homePrefs && !homePrefs.shadows ? 'flatLabels ' : '') +
+          (colorPrefs?.icons && colorPrefs.icons !== 'Original' ? 'studioFilter ' : '') +
           effects +
           ' ' +
           (s.dark ? 'dark ' : '') +
           (!s.motion ? 'reduced ' : '') +
           (s.flash ? 'flash' : '')
         }
-        style={{ transform: 'translate(-50%, -50%) scale(' + scale + ')' }}
+        style={{
+          ...appearanceVars(homePrefs, colorPrefs),
+          transform: 'translate(-50%, -50%) scale(' + scale + ')',
+        }}
       >
         <div className="metal" />
         <div className="earpiece" />
@@ -813,7 +906,7 @@ function App() {
             if (file && !locked) void inspect(file)
           }}
         >
-          <WallpaperLayer wall={s.wall} photo={photo} />
+          {wallpaper}
           {(pager.today || pager.library) && <div className="pageBlur" aria-hidden="true" />}
           <div
             className={
@@ -835,7 +928,7 @@ function App() {
                 inert={index !== page}
                 aria-hidden={index !== page}
               >
-                {index === 0 && s.widgets && (
+                {index === 0 && showWidgets && (
                   <div className="widgets">
                     <button onClick={(e) => open('weather', e.currentTarget)}>
                       <WeatherWidget weather={weather} />
@@ -874,18 +967,21 @@ function App() {
                 </button>
               )}
             </div>
-            <div className="dock">
-              {dock.slice(0, 2).map((id) => tile(id, true))}
-              {applied.fifth && (
-                <button
-                  className="appTile modSearch"
-                  aria-label="Dock Search"
-                  onClick={() => panel('search')}
-                >
-                  <Search size={32} />
-                </button>
-              )}
-              {dock.slice(2).map((id) => tile(id, true))}
+            <div className="dock" style={dockPrefs ? dockStyle(dockPrefs) : undefined}>
+              {dockApps.slice(0, 2).map((id) => tile(id, true))}
+              {applied.fifth &&
+                (dockPrefs && dockPrefs.shortcut !== 'Search' ? (
+                  tile(shortcutId(dockPrefs.shortcut), true, 'centerSlot')
+                ) : (
+                  <button
+                    className="appTile modSearch"
+                    aria-label="Dock Search"
+                    onClick={() => panel('search')}
+                  >
+                    <Search size={32} />
+                  </button>
+                ))}
+              {dockApps.slice(2).map((id) => tile(id, true))}
             </div>
           </div>
           {pane === 'switcher' && (
@@ -1140,14 +1236,15 @@ function App() {
           )}
           {locked && (
             <div className="screen lock">
-              <WallpaperLayer wall={s.wall} photo={photo} />
+              {wallpaper}
               <div className="lockBody" onClick={dismiss}>
-                {pane === 'lock' ? <Lock size={19} fill="white" /> : <LockOpen size={19} />}
-                <p>{now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}</p>
-                <div className="lockTime">
-                  {clockTime(now, !s.clock24)}
-                  {applied.date && <small>{':' + String(now.getSeconds()).padStart(2, '0')}</small>}
-                </div>
+                <LockFace
+                  prefs={lockPrefs}
+                  now={now}
+                  clock24={s.clock24}
+                  notifications={pane === 'notifications'}
+                  seconds={applied.date}
+                />
                 <div className="notices scroll" onClick={(e) => e.stopPropagation()}>
                   {notices.length > 0 && (
                     <div className="noticesTop">
@@ -1170,28 +1267,32 @@ function App() {
                   ))}
                 </div>
               </div>
-              <div className="lockTools">
-                <button
-                  aria-label="Flashlight"
-                  className={s.flash ? 'lit' : ''}
-                  onClick={() => patch({ flash: !s.flash })}
-                >
-                  <Flashlight />
-                </button>
-                <button aria-label="Camera" onClick={() => open('camera')}>
-                  <Camera fill="currentColor" stroke="#3e3c51" />
-                </button>
-              </div>
+              <LockTools
+                prefs={lockPrefs}
+                flash={s.flash}
+                toggleFlash={() => patch({ flash: !s.flash })}
+                open={open}
+              />
               <button className="unlock" onClick={dismiss}>
                 {pane === 'lock' ? 'Swipe up to unlock' : 'Swipe up to close'}
               </button>
             </div>
           )}
-          {pane === 'center' && <ControlCenter {...sys} player={player} dismiss={dismiss} lock={lock} />}
+          {pane === 'center' && (
+            <ControlCenter
+              prefs={studio.active('control')}
+              {...sys}
+              player={player}
+              dismiss={dismiss}
+              lock={lock}
+            />
+          )}
           <Status
             s={s}
             now={now}
-            color={white ? 'white' : '#111'}
+            color={
+              colorPrefs?.customStatus && (home || locked) ? colorPrefs.status : white ? 'white' : '#111'
+            }
             showTime={!locked}
             clickTime={() => (locked ? dismiss() : panel('notifications'))}
             center={() => (pane === 'center' ? dismiss() : panel('center'))}
@@ -1225,6 +1326,9 @@ function App() {
               setPercent={(percent) => patch({ percent })}
               items={items}
               update={(v) => {
+                for (const previous of items)
+                  if (!v.some((p) => p.sha256 === previous.sha256))
+                    localStorage.removeItem('site.' + previous.sha256)
                 update(v)
                 stack((current) =>
                   current.filter(
@@ -1235,7 +1339,8 @@ function App() {
                 if (app.startsWith('package:') && !v.some((p) => canOpen(p) && 'package:' + p.id === app))
                   select('')
                 if (items.some(isModify) && !v.some(isModify)) setMod(originalLook)
-                if (v.length > items.length) go(1)
+                for (const t of studio.installed) if (!v.some((p) => studioFor(p) === t)) studio.reset(t.key)
+                if (v.some((p) => !studioFor(p) && !items.some((prev) => prev.id === p.id))) go(1)
               }}
               notify={notify}
             />
