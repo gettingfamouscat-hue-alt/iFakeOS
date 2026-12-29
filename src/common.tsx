@@ -9,6 +9,7 @@ export type Manifest = {
   author: string
   architecture: string
   minOS: string
+  arm64?: { frameworks: string[] }
   fileName: string
   size: number
   fileCount: number
@@ -59,6 +60,12 @@ declare global {
   interface Window {
     device: {
       iphone?: boolean
+      tweakMode: (enabled: boolean) => Promise<void>
+      arm64Image: (hash: string) => Promise<{
+        binary: Uint8Array
+        image: unknown
+        artwork: { name: string; width: number; height: number; url: string }[]
+      }>
       bundle: (op: string, payload?: string | number[]) => Promise<void>
       liftGuest: (progress: number) => Promise<void>
       web: (action: string, id?: string, payload?: string | number[]) => Promise<void>
@@ -85,7 +92,8 @@ declare global {
 export const onPhone = window.device?.iphone === true
 export const isModify = (p: Manifest | undefined) =>
   p?.type === 'ipa' && p.id === 'app.m0d1fy.ios' && /^1\.[01](?:\.|$)/.test(p.version)
-export const canOpen = (p: Manifest | undefined) => isModify(p) || !!p?.webApp
+export const isArm64 = (p: Manifest | undefined) => p?.type === 'ipa' && !!p.arm64
+export const canOpen = (p: Manifest | undefined) => isModify(p) || isArm64(p) || !!p?.webApp
 export function webVersion(item: Manifest) {
   if (onPhone || item.type !== 'ipa' || canOpen(item)) return ''
   try {
@@ -99,6 +107,7 @@ export function webVersion(item: Manifest) {
 }
 export const labels: Record<string, string> = {
   appstore: 'App Store',
+  tips: 'Tips',
   sileo: 'Sileo',
   zebra: 'Zebra',
   cert: 'Cert Hub',

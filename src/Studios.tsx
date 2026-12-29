@@ -43,10 +43,11 @@ export function useStudios(
   items: Manifest[],
   mod: ModifyPrefs,
   updateMod: (v: Partial<ModifyPrefs>) => void,
+  tweaksAvailable: boolean,
 ) {
   const [preferences, write] = useSaved('studio.values', defaults)
   const [system, save] = useSaved('studio.system', { enabled: true, manager: 'Sileo', logo: 'm0d1fy' })
-  const installed = studios.filter((t) => items.some((p) => studioFor(p) === t))
+  const installed = tweaksAvailable ? studios.filter((t) => items.some((p) => studioFor(p) === t)) : []
   const has = (key: StudioKey) => installed.some((t) => t.key === key)
   const active = <K extends StudioKey>(key: K): Preferences[K] | undefined =>
     system.enabled && has(key) && preferences[key].enabled ? preferences[key] : undefined
@@ -57,7 +58,7 @@ export function useStudios(
   function reset(key: StudioKey) {
     write((prev) => ({ ...prev, [key]: defaults[key] }))
   }
-  const legacy = items.some(isModify) && mod.booted
+  const legacy = tweaksAvailable && items.some(isModify) && mod.booted
   const live = { ...modifyDefaults }
   if (legacy && system.enabled) {
     live.booted = true
@@ -73,6 +74,7 @@ export function useStudios(
   if (dock) live.fifth = dock.shortcut !== 'None'
   if (color) live.edge = color.edge
   return {
+    tweaksAvailable,
     system,
     config: (v: Partial<typeof system>) => save((s) => ({ ...s, ...v })),
     active,
@@ -88,11 +90,15 @@ export function useStudios(
   }
 }
 export type StudioState = ReturnType<typeof useStudios>
+export function tweakSwitchMatches(query: string) {
+  const term = query.trim().toLowerCase()
+  return 'customize tweaks'.includes(term) || 'customization'.includes(term)
+}
 export function tweakMatches(state: StudioState, query: string) {
+  if (!state.tweaksAvailable) return false
   const term = query.trim().toLowerCase()
   return (
-    !term ||
-    'tweaks customization'.includes(term) ||
+    tweakSwitchMatches(term) ||
     state.installed.some((t) => (t.name + ' ' + t.note).toLowerCase().includes(term)) ||
     (state.legacy && 'm0d1fy quick tweaks'.includes(term))
   )
@@ -110,7 +116,7 @@ export function TweakEntry({
   return (
     <div className="section tweakEntry">
       <Row
-        title="Tweaks"
+        title="Customize Tweaks"
         icon={
           <span className="rowIcon">
             <SlidersHorizontal />
@@ -151,6 +157,7 @@ export function TweakPage({
 }) {
   const { preferences: p, changed, installed, config, system } = state
   const [resetting, ask] = useState(false)
+  if (!state.tweaksAvailable) return null
   const current = installed.find((t) => t.name === section)
   const quick = section === 'Quick Tweaks' && state.legacy
   const sub = !!current || quick
@@ -175,7 +182,11 @@ export function TweakPage({
       {!sub && (
         <>
           <div className="section">
-            <Switch label="Enable Tweaks" value={system.enabled} change={(enabled) => config({ enabled })} />
+            <Switch
+              label="Apply Visual Tweaks"
+              value={system.enabled}
+              change={(enabled) => config({ enabled })}
+            />
           </div>
           <p className="foot">Turn this off to pause all visual tweaks without losing your settings.</p>
           {(installed.length > 0 || state.legacy) && (

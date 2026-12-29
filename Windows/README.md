@@ -44,7 +44,7 @@ The emulator has no general Swift runtime, SwiftUI, storyboard loader, Metal, Ap
 
 ## iPhone build
 
-The [SwiftUI project](https://github.com/gettingfamouscat-hue-alt/iFakeOS) builds a separate [unsigned device IPA](https://github.com/gettingfamouscat-hue-alt/iFakeOS/releases/download/v1.1.0/iFakeOS.ipa) for iOS 16 and later. Follow the [iPhone build guide](../README.md#iphone) to sign and provision for your device. The iPhone app has its own offline catalog and local library. It can run the included Hue example and the built-in m0d1fy simulation. It cannot install other apps on the system Home Screen.
+The [SwiftUI project](https://github.com/gettingfamouscat-hue-alt/iFakeOS) builds a separate [unsigned device IPA](https://github.com/gettingfamouscat-hue-alt/iFakeOS/releases/download/v1.3.0-ios/iFakeOS.ipa) for iOS 16 and later. Follow the [iPhone build guide](../README.md#iphone) to sign and provision for your device. The iPhone app has its own offline catalog and local library. It runs the bundled Rally, Pebble and Hue examples and includes the built-in m0d1fy simulation. It cannot install other apps on the system Home Screen.
 
 ## How packages work
 

@@ -1,8 +1,9 @@
 import { sha256 } from '@noble/hashes/sha256'
 import { bytesToHex } from '@noble/hashes/utils'
 import type { CatalogItem, CatalogResult, Manifest } from '../src/common'
-import { catalogURL, hueURL, themeURL, studioPackages } from './embedded'
+import { catalogURL, hueURL, themeURL, studioPackages, programs } from './embedded'
 import { gzipData, readDeb, readIPA } from './archives'
+import { unzipSync } from 'fflate'
 
 const MiB = 1024 * 1024
 const digest = (data: Uint8Array) => bytesToHex(sha256(data))
@@ -15,8 +16,16 @@ function embedded(url: string) {
 const hue = embedded(hueURL),
   theme = embedded(themeURL)
 const hueHash = digest(hue)
+const demos = programs.map((program) => {
+  const bytes = embedded(program.url)
+  return { ...program, bytes, hash: digest(bytes) }
+})
+function demoFor(id: string, hash: string) {
+  return demos.find((demo) => demo.id === id && demo.hash === hash)
+}
 const examples = [
   { id: 'example.ifakeos.hue', name: 'Hue', type: 'ipa', section: 'Apps', bytes: hue },
+  ...demos.map(({ id, name, bytes }) => ({ id, name, type: 'ipa' as const, section: 'Apps', bytes })),
   { id: 'com.example.theme', name: 'Sample Theme', type: 'deb', section: 'Themes', bytes: theme },
   ...studioPackages.map(({ id, name, url }) => ({
     id,
@@ -64,6 +73,20 @@ function transaction<T>(
 
 let review: { item: Manifest; bytes: ArrayBuffer } | undefined
 let selection = 0
+let tweaksEnabled = false
+async function tweakMode(enabled: boolean) {
+  tweaksEnabled = enabled === true
+}
+
+function capabilities(item: Manifest): Manifest {
+  const demo = item.type === 'ipa' ? demoFor(item.id, item.sha256) : undefined
+  return {
+    ...item,
+    webApp: item.type === 'ipa' && item.id === 'example.ifakeos.hue' && item.sha256 === hueHash,
+    arm64: demo ? { frameworks: demo.frameworks } : undefined,
+    architecture: demo ? 'arm64' : item.architecture,
+  }
+}
 async function inspect(file: File): Promise<Manifest> {
   const generation = ++selection
   review = undefined
@@ -87,11 +110,12 @@ async function inspect(file: File): Promise<Manifest> {
     installedAt: null,
     fileName: file.name.replace(/[\\/\x00-\x1f\x7f\u202a-\u202e\u2066-\u2069]/g, '').slice(0, 255),
   }
-  review = { item, bytes }
-  return { ...item }
+  review = { item: capabilities(item), bytes }
+  return { ...review.item }
 }
 async function install(hash: string): Promise<Manifest> {
   if (!review || review.item.sha256 !== hash) throw Error('Select the package again before installing.')
+  if (review.item.type === 'deb' && !tweaksEnabled) throw Error('Turn on Tweaks in Settings first.')
   const current = review
   const item = { ...current.item, installedAt: new Date().toISOString() }
   await transaction('readwrite', (items, files) => {
@@ -104,7 +128,7 @@ async function install(hash: string): Promise<Manifest> {
 async function list(): Promise<Manifest[]> {
   const rows: Manifest[] = await transaction('readonly', (items) => items.getAll())
   return rows
-    .map((item) => ({ ...item, webApp: item.id === 'example.ifakeos.hue' && item.sha256 === hueHash }))
+    .map(capabilities)
     .sort((a, b) => (b.installedAt || '').localeCompare(a.installedAt || ''))
 }
 async function remove(id: string): Promise<boolean> {
@@ -117,7 +141,19 @@ async function remove(id: string): Promise<boolean> {
   return !!previous
 }
 
-// The only runnable preview comes from the application's own embedded asset.
+// Only the bundled examples can supply guest programs. The local
+// library records installation but never supplies code to a worker.
+async function arm64Image(hash: string) {
+  const item = (await list()).find((row) => row.sha256 === hash && row.arm64)
+  const demo = item && demoFor(item.id, hash)
+  if (!demo) throw Error('Install the bundled example from App Store first.')
+  const name = 'Payload/' + demo.name + '.app/' + demo.name
+  const binary = unzipSync(demo.bytes, { filter: (entry) => entry.name === name })[name]
+  if (!binary) throw Error('The example is incomplete.')
+  return { binary, image: demo.image, artwork: demo.artwork }
+}
+
+// The only runnable web preview comes from the application's own embedded asset.
 // Never use HTML or JavaScript from the user's imported archive, even if its ID matches.
 export async function bundledWebPage(hash: string): Promise<string> {
   if (hash === hueHash && (await list()).some((item) => item.sha256 === hash && item.webApp)) {
@@ -212,4 +248,6 @@ async function reviewPackage(key: string) {
   return inspect(new File([example.bytes.buffer], example.name + '.' + example.type))
 }
 
-export const iosPackages = { inspect, install, list, remove, searchPackages, refreshPackages, reviewPackage }
+export const iosPackages = {
+  inspect, install, list, remove, searchPackages, refreshPackages, reviewPackage, tweakMode, arm64Image,
+}

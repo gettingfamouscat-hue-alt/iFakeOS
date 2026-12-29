@@ -40,7 +40,9 @@ import { Safari, Maps } from './Safari'
 import { Utility } from './Utilities'
 import { useSwipe } from './useSwipe'
 import { Modify, modifyDefaults as originalLook, type ModifyPrefs } from './Modify'
-import { onPhone, isModify, canOpen, webVersion } from './common'
+import { isArm64, isModify, canOpen, webVersion } from './common'
+import { ArmApp } from './ArmApp'
+import { Tips } from './Tips'
 import './effects.css'
 import { Gallery } from './Gallery'
 import { Communications } from './Communications'
@@ -77,8 +79,7 @@ function scrollTarget(start: Element, display: Element) {
   return null
 }
 const device = window.device
-const dimensions = () =>
-  onPhone ? Math.min(innerWidth / 393, innerHeight / 852) : Math.min(innerWidth / 426, innerHeight / 880)
+const dimensions = () => Math.min(innerWidth / 393, innerHeight / 852)
 function useDeviceScale() {
   const [scale, setScale] = useState(dimensions)
   useEffect(() => {
@@ -146,7 +147,17 @@ function App() {
   const patch = (v: Partial<Prefs>) => setPrefs((old) => ({ ...old, ...v }))
   const [photo, savePhoto] = useSaved('customWallpaper', '')
   const [theme, setTheme] = useSaved('theme', '')
-  const [order, reorder] = useSaved('order', initialOrder)
+  const [enabled, setEnabled] = useSaved('guest.tweaks', false)
+  const tweaksAvailable = enabled === true
+  const [layout, saveOrder] = useSaved('order', initialOrder)
+  // Keep stable slots in saved layouts, including layouts from older releases.
+  const substitutions: Record<string, string> = tweaksAvailable ? {} : { sileo: 'appstore', zebra: 'tips' }
+  const order = layout.map((id) => substitutions[id] || id)
+  const reorder = (next: string[]) =>
+    saveOrder(next.map((id) => Object.keys(substitutions).find((k) => substitutions[k] === id) || id))
+  useEffect(() => {
+    void device.tweakMode(tweaksAvailable)
+  }, [tweaksAvailable])
   const [links, saveLinks] = useSaved<(Link & { id: string })[]>('webClips', [])
   const [now, time] = useState(new Date())
   const [pane, panel] = useState<Pane>('home')
@@ -163,7 +174,7 @@ function App() {
   const [libraryList, showLibraryList] = useState(false)
   const [items, update] = useState<Manifest[]>([])
   const [mod, setMod] = useSaved<ModifyPrefs>('modify.appearance', originalLook)
-  const studio = useStudios(items, mod, (changes) => setMod((v) => ({ ...v, ...changes })))
+  const studio = useStudios(items, mod, (changes) => setMod((v) => ({ ...v, ...changes })), tweaksAvailable)
   const applied = studio.live
   const homePrefs = studio.active('home'),
     dockPrefs = studio.active('dock'),
@@ -201,14 +212,15 @@ function App() {
   const locked = pane === 'lock' || pane === 'notifications'
   const visible = pane === 'home' && !preview && !drag
   const home = !app && visible
-  const apps = items.filter((p) => !studioFor(p)).map((v) => 'package:' + v.id)
+  const visibleItems = tweaksAvailable ? items : items.filter((p) => p.type === 'ipa')
+  const apps = visibleItems.filter((p) => !studioFor(p)).map((v) => 'package:' + v.id)
   // Keep the store beside sideloaded apps without creating an otherwise empty page.
   const hasApps = items.some((v) => v.type === 'ipa')
-  const extras = [...(hasApps ? ['appstore'] : []), ...apps, ...links.map((l) => l.id)]
-  const all = [...order, ...dock, ...(!hasApps ? ['appstore'] : []), ...extras]
+  const extras = [...(hasApps && tweaksAvailable ? ['appstore'] : []), ...apps, ...links.map((l) => l.id)]
+  const all = Array.from(new Set([...order, ...dock, 'appstore', 'shortcuts', ...extras]))
   const extraPages = Math.ceil(extras.length / 24)
   const pager = useSwipe(pane, page, extraPages, home, s.motion, next)
-  const overrides = items.find((i) => i.sha256 === theme)?.themeIcons
+  const overrides = tweaksAvailable ? items.find((i) => i.sha256 === theme)?.themeIcons : undefined
   const byId = (id: string) => items.find((x) => 'package:' + x.id === id)
   const webLink = (id: string) => links.find((x) => x.id === id)
   const originalTitle = (id: string) => labels[id] || byId(id)?.name || webLink(id)?.name || id
@@ -256,9 +268,22 @@ function App() {
     dismiss()
   }
   function open(id: string, source?: HTMLElement): void {
+    if (
+      !tweaksAvailable &&
+      (['sileo', 'zebra', 'tweaks'].includes(id) ||
+        /^(browse|tweak|get|manage):/.test(id) ||
+        byId(id)?.type === 'deb')
+    )
+      return open('settings')
+    if (id === 'settings' && !tweaksAvailable && app !== 'settings') {
+      showSettings((prev) => ({ section: '', key: prev.key + 1 }))
+    }
     if (id === 'tweaks' || id.startsWith('tweak:')) {
       const t = studio.installed.find((t) => id === 'tweak:' + t.key)
-      showSettings((prev) => ({ section: t?.name || 'Tweaks', key: prev.key + 1 }))
+      showSettings((prev) => ({
+        section: t?.name || 'Tweaks',
+        key: prev.key + 1,
+      }))
       return open('settings')
     }
     if (id.startsWith('view:')) {
@@ -429,28 +454,16 @@ function App() {
       const commands: Record<string, string> = {
         h: 'home',
         l: 'location',
-        m: 'minimize',
-        q: 'quit',
         t: 'tab',
         w: 'closeTab',
         k: 'lock',
         b: 'switcher',
         i: 'install',
       }
-      const cmd =
-        e.ctrlKey && !e.altKey
-          ? commands[e.key.toLowerCase()]
-          : e.key === 'F11'
-            ? 'fullscreen'
-            : e.key === 'Escape'
-              ? 'escape'
-              : ''
+      const cmd = e.ctrlKey && !e.altKey ? commands[e.key.toLowerCase()] : e.key === 'Escape' ? 'escape' : ''
       if (cmd) {
         e.preventDefault()
-        if (!e.repeat) {
-          if (['fullscreen', 'minimize', 'quit'].includes(cmd)) void device.window(cmd)
-          else shortcut(cmd)
-        }
+        if (!e.repeat) shortcut(cmd)
         return
       }
       if (
@@ -524,8 +537,8 @@ function App() {
       return
     }
     if (!g.mode && Math.hypot(dx, dy) < (e.pointerType === 'mouse' ? 4 : 8)) return
-    // Windows can deliver the first drag after the long-press timer on a
-    // cold launch. Keep following the original pointer if it starts a swipe.
+    // On a cold launch a drag can arrive after the long-press timer.
+    // Keep following the original pointer if it starts a swipe.
     if (
       (g.quickAction || (!popup && !noClick.current)) &&
       !preview &&
@@ -684,14 +697,20 @@ function App() {
   const pick = () => upload.current?.click()
   const sys = { s, patch, open }
   const pkg = {
-    items,
+    items: visibleItems,
     pick,
     preview: (p: Manifest) => review(p),
     downloads,
     importDownload: (token: string) => inspect(token),
   }
   function renderApp(id: string) {
-    const props = { id, open, notify, active: id === app && visible, clock24: s.clock24 }
+    const props = {
+      id,
+      open,
+      notify,
+      active: id === app && visible,
+      clock24: s.clock24,
+    }
     const bundle = byId(id)
     if (bundle && isModify(bundle))
       return (
@@ -704,6 +723,7 @@ function App() {
           patch={(changes) => setMod((v) => ({ ...v, ...changes }))}
           prefs={mod}
           enabled={studio.system.enabled}
+          tweaksAvailable={tweaksAvailable}
           config={studio.config}
           count={studio.installed.filter((t) => studio.active(t.key)).length}
           logo={studio.system.logo}
@@ -712,8 +732,19 @@ function App() {
           version={bundle.version}
         />
       )
+    if (bundle && isArm64(bundle))
+      return (
+        <ArmApp
+          key={bundle.sha256}
+          item={bundle}
+          active={props.active}
+          retained={recents.find((key) => isArm64(byId(key))) === id}
+        />
+      )
     if (bundle?.webApp) return <WebInterface key={bundle.sha256} item={bundle} active={props.active} />
     switch (id) {
+      case 'tips':
+        return <Tips open={open} pick={pick} />
       case 'appstore':
         return <AppStore {...props} {...pkg} online={s.wifi} getPackage={(key) => inspect({ key })} />
       case 'sileo':
@@ -751,15 +782,25 @@ function App() {
             key={settingsTarget.key}
             startAt={settingsTarget.section}
             studio={studio}
+            setTweaksAvailable={(next) => {
+              setEnabled(next)
+              go(0)
+              if (!next) {
+                stack((current) =>
+                  current.filter((id) => id !== 'sileo' && id !== 'zebra' && byId(id)?.type !== 'deb'),
+                )
+                exitApp('')
+              }
+              notify(next ? 'Sileo and Zebra added to Home' : 'Tweaks off · Preferences saved', false)
+            }}
             background={wallpaper}
             {...sys}
             theme={theme}
             setTheme={setTheme}
             photo={photo}
-            items={items}
-            notify={notify}
+            items={visibleItems}
             reset={() => {
-              reorder(initialOrder)
+              saveOrder(initialOrder)
               notify('Icon layout reset')
             }}
           />
@@ -797,7 +838,10 @@ function App() {
   const groups: [string, string[]][] = [
     ['Suggestions', Array.from(new Set([...recents, 'appstore', 'safari', 'camera', 'clock'])).slice(0, 4)],
     ...(extras.length ? [['Recently Added', extras.slice(0, 4)] as [string, string[]]] : []),
-    ['Packages', ['sileo', 'zebra', 'cert', 'files']],
+    [
+      'Packages',
+      tweaksAvailable ? ['sileo', 'zebra', 'cert', 'files'] : ['tips', 'appstore', 'cert', 'files'],
+    ],
     ['Social', ['phone', 'messages', 'contacts', 'safari']],
     ['Productivity', ['calendar', 'notes', 'reminders', 'shortcuts']],
     ['Utilities', ['settings', 'clock', 'calculator', 'weather']],
@@ -807,7 +851,11 @@ function App() {
       (_, i) => ['More', extras.slice(i * 4 + 4, i * 4 + 8)] as [string, string[]],
     ),
   ]
-  const darkUI = s.dark || isModify(byId(app)) || ['camera', 'calculator', 'clock', 'weather'].includes(app)
+  const darkUI =
+    s.dark ||
+    isArm64(byId(app)) ||
+    isModify(byId(app)) ||
+    ['camera', 'calculator', 'clock', 'weather'].includes(app)
   const white = !app || pane !== 'home' || darkUI
   const changeVolume = (n: number) => {
     const volume = Math.min(1, Math.max(0, s.volume + n))
@@ -1069,21 +1117,24 @@ function App() {
                 <button className="widget timeWidget" onClick={() => open('clock')}>
                   <Icon id="clock" size={141} date={now} />
                 </button>
-                <button className="libraryWidget" onClick={() => open('sileo')}>
+                <button
+                  className="libraryWidget"
+                  onClick={() => open(tweaksAvailable ? 'sileo' : 'appstore')}
+                >
                   <div>
-                    <strong>Packages</strong>
+                    <strong>{tweaksAvailable ? 'Packages' : 'Apps'}</strong>
                     <ChevronRight size={22} />
                   </div>
-                  {items.length > 0 ? (
+                  {visibleItems.length > 0 ? (
                     <div>
-                      {items.slice(0, 5).map((p) => (
+                      {visibleItems.slice(0, 5).map((p) => (
                         <PackageIcon key={p.id} size={47} item={p} />
                       ))}
                     </div>
                   ) : (
                     <div>
-                      <Icon id="sileo" size={45} />
-                      <span>Install with Sileo</span>
+                      <Icon id={tweaksAvailable ? 'sileo' : 'appstore'} size={45} />
+                      <span>{tweaksAvailable ? 'Install with Sileo' : 'Open App Store'}</span>
                     </div>
                   )}
                 </button>
@@ -1312,6 +1363,12 @@ function App() {
           />
           {preview && (
             <PackageSheet
+              tweaksAvailable={tweaksAvailable}
+              openSettings={() => {
+                closeSheet()
+                showSettings((prev) => ({ section: '', key: prev.key + 1 }))
+                open('settings')
+              }}
               key={typeof preview === 'object' && 'id' in preview ? preview.sha256 : 'checking'}
               theme={theme}
               setTheme={setTheme}
@@ -1327,8 +1384,10 @@ function App() {
               items={items}
               update={(v) => {
                 for (const previous of items)
-                  if (!v.some((p) => p.sha256 === previous.sha256))
+                  if (!v.some((p) => p.sha256 === previous.sha256)) {
                     localStorage.removeItem('site.' + previous.sha256)
+                    localStorage.removeItem('ios.defaults.' + previous.sha256)
+                  }
                 update(v)
                 stack((current) =>
                   current.filter(

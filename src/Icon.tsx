@@ -61,6 +61,16 @@ export const Icon = memo(
       )
     const artwork = (): ReactNode => {
       switch (id) {
+        case 'tips':
+          return (
+            <>
+              {bg('#ffd938', '#ffac00')}
+              <g stroke="white" strokeWidth="4.4" strokeLinecap="round" fill="none">
+                <path d="M40 64 C39 54 29 52 29 39 A21 21 0 0 1 71 39 C71 52 61 54 60 64 Z" />
+                <path d="M41 72H59 M44 80H56 M50 63V47 M43 40L50 47 57 40" />
+              </g>
+            </>
+          )
         case 'sileo':
           return (
             <>

@@ -6,7 +6,6 @@ import {
   House,
   Info,
   LockKeyhole,
-  LockKeyholeOpen,
   LogOut,
   Paintbrush,
   RefreshCw,
@@ -34,6 +33,7 @@ export type ModifyPrefs = {
 }
 type Props = {
   active: boolean
+  tweaksAvailable: boolean
   open: (id: string) => void
   close: () => void
   pick: () => void
@@ -240,7 +240,32 @@ const stickers = [
 ]
 const colors = ['#59f2f7', '#b385ff', '#ff9500', '#ff2d55', '#59f2f7', '#ffcc00']
 
-export function Modify({
+export function Modify(props: Props) {
+  if (props.tweaksAvailable) return <ActiveModify {...props} />
+  return (
+    <div className="modify" data-stage="inactive">
+      <div className="modify-launch">
+        <header>
+          <span>Inactive</span>
+          <button aria-label="Home Screen" onClick={props.close}>
+            <House size={22} fill="currentColor" />
+          </button>
+        </header>
+        <div className="modify-center">
+          <Dial icon={props.icon} running={false} percent={0} />
+          <h1>m0d1fy</h1>
+          <p>iFakeOS  ·  Tweaks off</p>
+        </div>
+        <small>Turn on Tweaks in iFakeOS Settings to use m0d1fy.</small>
+        <button className="modify-action" onClick={() => props.open('settings')}>
+          Open Settings
+        </button>
+      </div>
+    </div>
+  )
+}
+
+function ActiveModify({
   active,
   open,
   close,
@@ -319,9 +344,9 @@ export function Modify({
           <div className="modify-center">
             <Dial icon={icon} running={running} percent={percent} />
             <h1>{running ? Math.floor(percent) + '%' : 'm0d1fy'}</h1>
-            <p>{running ? message(percent) : 'iPhone  ·  iOS 27.2.1'}</p>
+            <p>{running ? message(percent) : 'iFakeOS  ·  iPhone'}</p>
           </div>
-          <small>Simulation inside iFakeOS</small>
+          <small>Customizations apply only inside iFakeOS</small>
           <button
             className={'modify-action' + (running ? ' secondary' : '')}
             onClick={() => {
@@ -329,8 +354,8 @@ export function Modify({
               setStage(running ? 'home' : prefs.booted ? 'panel' : 'progress')
             }}
           >
-            {!running && !prefs.booted && <LockKeyholeOpen size={18} strokeWidth={2.8} />}
-            {running ? 'Cancel' : prefs.booted ? 'Open m0d1fy' : 'Jailbreak'}
+            {!running && !prefs.booted && <Paintbrush size={18} />}
+            {running ? 'Cancel' : prefs.booted ? 'Open m0d1fy' : 'Set Up m0d1fy'}
           </button>
         </div>
       )}
@@ -364,7 +389,7 @@ export function Modify({
               <div className="modify-status">
                 <Mark icon={icon} />
                 <div>
-                  <strong>Jailbreak active</strong>
+                  <strong>m0d1fy ready</strong>
                   <small>
                     iFakeOS ·{' '}
                     {enabled ? count + ' active ' + (count === 1 ? 'tweak' : 'tweaks') : 'Tweaks paused'}
@@ -381,7 +406,7 @@ export function Modify({
             <h2>Environment</h2>
             <section>
               <button role="switch" aria-checked={enabled} onClick={() => config({ enabled: !enabled })}>
-                <span>Tweak Injection</span>
+                <span>Apply Visual Tweaks</span>
                 <i />
               </button>
               <label>

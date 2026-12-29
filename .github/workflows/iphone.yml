@@ -3,11 +3,20 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      runner:
+        description: Mac build host
+        type: choice
+        default: macos-15-intel
+        options:
+          - macos-15-intel
+          - macos-15
+          - macos-26
 permissions:
   contents: read
 jobs:
   iphone:
-    runs-on: macos-15
+    runs-on: ${{ inputs.runner || 'macos-15-intel' }}
     timeout-minutes: 16
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
@@ -40,6 +49,9 @@ jobs:
           test -s "$app/WebDist/app.js"
           test -s "$app/WebDist/app.css"
           test -s "$app/Assets.car"
+          test "$(plutil -extract CFBundleShortVersionString raw "$app/Info.plist")" = "$(node -p 'require("../package.json").version')"
+          plutil -extract CFBundleVersion raw "$app/Info.plist" | grep -Eq '^[1-9][0-9]*$'
+          test "$(lipo -archs "$app/iFakeOS")" = arm64
           xcrun vtool -show-build "$app/iFakeOS" | tee platform.txt
           grep -q 'platform IOS$' platform.txt
           otool -L "$app/iFakeOS" | grep SwiftUI

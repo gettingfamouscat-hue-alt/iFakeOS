@@ -1075,3 +1075,41 @@
 .weatherApp footer {
   margin-top: 19px;
 }
+.tipsApp {
+  background: var(--bg);
+  padding: 76px 18px 60px;
+  color: var(--fg);
+}
+.tipsApp section {
+  margin-top: 16px;
+  padding: 20px;
+  background: var(--paper);
+  border-radius: 21px;
+}
+.tipsApp section:first-of-type {
+  background: linear-gradient(146deg, #ffda55, #ffbc0f);
+  color: #21140a;
+}
+.tipsApp section h2 {
+  font-size: 21px;
+  letter-spacing: -0.6px;
+  line-height: 1.18;
+}
+.tipsApp section svg + h2 {
+  margin-top: 14px;
+}
+.tipsApp section p {
+  font-size: 15px;
+  line-height: 1.4;
+  margin: 8px 0 14px;
+}
+.tipsApp section button {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 620;
+  color: var(--blue);
+}
+.tipsApp section:first-of-type button {
+  color: inherit;
+}

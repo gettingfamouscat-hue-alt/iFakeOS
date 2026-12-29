@@ -25,7 +25,7 @@ import {
   Star,
 } from 'lucide-react'
 import { Icon } from './Icon'
-import { canOpen, isModify, onPhone, webVersion } from './common'
+import { canOpen, isArm64, isModify } from './common'
 import { CatalogSearch, CatalogSources } from './Catalog'
 import { studioFor, StudioIcon, StudioShelf } from './StudioRegistry'
 import {
@@ -63,6 +63,9 @@ export function PackageIcon({ item, size = 45 }: { item: Manifest; size?: number
     </span>
   )
 }
+function unavailable() {
+  return 'You can inspect this archive in iFakeOS. Only the included demos and built-in ports can open here.'
+}
 function Installed({ items, preview, open }: Pick<Packages, 'items' | 'preview'> & Pick<AppProps, 'open'>) {
   return (
     <div className="section pkgList">
@@ -71,7 +74,7 @@ function Installed({ items, preview, open }: Pick<Packages, 'items' | 'preview'>
           <button
             className="packageRow"
             onClick={() =>
-              studioFor(p) || canOpen(p) || webVersion(p) ? open('package:' + p.id) : preview(p)
+              studioFor(p) || canOpen(p) ? open('package:' + p.id) : preview(p)
             }
           >
             <PackageIcon item={p} />
@@ -79,13 +82,21 @@ function Installed({ items, preview, open }: Pick<Packages, 'items' | 'preview'>
               <strong>{p.name}</strong>
               <small>
                 {p.version} · {bytes(p.size)}
-                {p.type === 'ipa' && !canOpen(p) ? (webVersion(p) ? ' · Safari' : ' · Archive only') : ''}
+                {p.type === 'ipa' &&
+                  ' · ' +
+                    (isModify(p)
+                      ? 'Built-in port'
+                      : isArm64(p)
+                        ? 'ARM64 · UIKit'
+                        : p.webApp
+                          ? 'Web app'
+                          : 'Archive only')}
               </small>
             </div>
             {studioFor(p) ? (
               <span className="getPill">Settings</span>
-            ) : canOpen(p) || webVersion(p) ? (
-              <span className="getPill">{canOpen(p) ? 'Open' : 'Web'}</span>
+            ) : canOpen(p) ? (
+              <span className="getPill">Open</span>
             ) : (
               <>
                 <em>{p.type.toUpperCase()}</em>
@@ -93,7 +104,7 @@ function Installed({ items, preview, open }: Pick<Packages, 'items' | 'preview'>
               </>
             )}
           </button>
-          {(studioFor(p) || canOpen(p) || webVersion(p)) && (
+          {(studioFor(p) || canOpen(p)) && (
             <button className="installedInfo" aria-label={'Manage ' + p.name} onClick={() => preview(p)}>
               <Info size={22} />
             </button>
@@ -131,30 +142,15 @@ type LibraryProps = AppProps & Packages & { online: boolean; getPackage: (key: s
 export function AppStore({ items, open, preview, active, pick, online, getPackage }: LibraryProps) {
   const [discover, setDiscover] = useState(false)
   const [q, search] = useState('')
-  const [featured, setFeatured] = useState('')
   const apps = items.filter((p) => p.type === 'ipa')
-  const hue = apps.find((p) => p.id === 'example.ifakeos.hue')
+  const hue = apps.some((p) => p.id === 'example.ifakeos.hue' && p.webApp)
+  const pebble = apps.some((p) => p.id === 'com.oakcreek.pebble' && isArm64(p))
+  const rally = apps.some((p) => p.id === 'app.ifakeos.rally' && isArm64(p))
   const found = apps.filter((p) =>
     [p.name, p.id, p.fileName, p.author].join(' ').toLowerCase().includes(q.trim().toLowerCase()),
   )
-  const ready = found.filter((p) => canOpen(p) || webVersion(p))
-  const archived = found.filter((p) => !canOpen(p) && !webVersion(p))
-  useEffect(() => {
-    if (!active || hue) return
-    let stale = false
-    window.device
-      .searchPackages('Hue', 'Bundled', 0)
-      .then((data) => {
-        const example = data.items.find((p) => p.id === 'example.ifakeos.hue' && p.available)
-        if (!stale) setFeatured(example?.key || '')
-      })
-      .catch(() => {
-        if (!stale) setFeatured('')
-      })
-    return () => {
-      stale = true
-    }
-  }, [active, hue])
+  const ready = found.filter((p) => canOpen(p))
+  const archived = found.filter((p) => !canOpen(p))
   function selectTab(next: boolean) {
     search('')
     setDiscover(next)
@@ -169,12 +165,10 @@ export function AppStore({ items, open, preview, active, pick, online, getPackag
       )}
       {archived.length > 0 && (
         <>
-          <h2>Requires iOS</h2>
+          <h2>Archive Only</h2>
           <Installed items={archived} preview={preview} open={open} />
           <p className="foot">
-            {onPhone
-              ? 'iFakeOS can inspect these native apps but cannot run their code.'
-              : 'These archives contain native iPhone apps. Select one to link its official web version, if available.'}
+            You can review these files here. iFakeOS cannot launch these apps.
           </p>
         </>
       )}
@@ -209,8 +203,31 @@ export function AppStore({ items, open, preview, active, pick, online, getPackag
           </CatalogSearch>
         ) : (
           <>
-            {!hue && featured && (
-              <button className="hueFeature" onClick={() => getPackage(featured)}>
+            {!rally && (
+              <button className="rallyOffer" onClick={() => getPackage('Bundled:app.ifakeos.rally')}>
+                <span className="rallyCourt" aria-hidden="true">
+                  <i />
+                  <i />
+                  <b />
+                </span>
+                <span className="rallyCopy">
+                  <small>ARM64 · iOS 14</small>
+                  <strong>Rally</strong>Keep score. First to seven.
+                </span>
+                <b className="getPill">Get</b>
+              </button>
+            )}
+            {!pebble && (
+              <button className="pebbleOffer" onClick={() => getPackage('Bundled:com.oakcreek.pebble')}>
+                <span className="pebbleMark" aria-hidden="true" />
+                <span>
+                  <strong>Pebble</strong>Collect stones and save your count.
+                </span>
+                <b className="getPill">Get</b>
+              </button>
+            )}
+            {!hue && (
+              <button className="hueFeature" onClick={() => getPackage('Bundled:example.ifakeos.hue')}>
                 <Palette size={42} />
                 <span>
                   <small>INCLUDED WITH IFAKEOS</small>
@@ -225,7 +242,7 @@ export function AppStore({ items, open, preview, active, pick, online, getPackag
               <Row icon={<ArrowDownCircle />} title="Import Package" detail=".ipa or .deb" onClick={pick} />
               <Row icon={<Search />} title="Browse Apps" onClick={() => selectTab(true)} />
             </div>
-            <p className="foot">This local library shares your apps with Sileo, Zebra and Files.</p>
+            <p className="foot">Your library and imported files stay inside iFakeOS.</p>
           </>
         )}
       </div>
@@ -352,7 +369,7 @@ export function Manager({
                     onClick={() => go(1, 'DEB')}
                   />
                 </div>
-                <h2>{onPhone ? 'Files' : 'Windows'}</h2>
+                <h2>Files</h2>
                 <div className="section">
                   <Row title="Import .ipa or .deb" icon={<FileArchive />} onClick={pick} />
                 </div>
@@ -466,8 +483,7 @@ export function Manager({
               </>
             )}
             <p className="foot">
-              Sileo and Zebra share this simulator’s package library. You can also drop a file onto the
-              screen.
+              Sileo and Zebra share the same library. Tap + to choose a package from Files.
             </p>
           </>
         )}
@@ -486,7 +502,19 @@ export function Manager({
         )}
         {!files && tab === 4 && (
           <CatalogSearch
-            {...{ active, online, source, setSource, q, search, filter, show, found, pick, getPackage }}
+            {...{
+              active,
+              online,
+              source,
+              setSource,
+              q,
+              search,
+              filter,
+              show,
+              found,
+              pick,
+              getPackage,
+            }}
             hasDownloads={matches.length > 0}
           >
             {found.length > 0 && (
@@ -678,67 +706,10 @@ export function WebInterface({ item, active }: { item: Manifest; active: boolean
     </section>
   )
 }
-function WebsiteLink({ item, finish }: { item: Manifest; finish: () => void }) {
-  const original = webVersion(item)
-  const [text, edit] = useState(original)
-  const [error, report] = useState('')
-  function save() {
-    try {
-      const url = new URL(text.trim())
-      if (url.protocol !== 'https:' || url.username || url.password) throw Error()
-      localStorage.setItem('site.' + item.sha256, url.href)
-      finish()
-    } catch {
-      report('Enter an HTTPS address without a username or password.')
-    }
-  }
-  return (
-    <div className="websiteLink section">
-      <b>Link Web Version</b>
-      <p>
-        If this app has an official website, enter its address. Tapping the icon will open that site in
-        Safari.
-      </p>
-      <input
-        aria-label="Website address"
-        type="url"
-        maxLength={2048}
-        value={text}
-        onChange={(e) => {
-          edit(e.target.value)
-          report('')
-        }}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter') save()
-        }}
-        placeholder="https://example.com"
-        spellCheck={false}
-      />
-      {error && (
-        <p className="red" role="alert">
-          {error}
-        </p>
-      )}
-      <button onClick={save} disabled={!text.trim()}>
-        Save &amp; Open
-      </button>
-      {original && (
-        <button
-          className="red"
-          onClick={() => {
-            localStorage.removeItem('site.' + item.sha256)
-            edit('')
-            report('')
-          }}
-        >
-          Unlink
-        </button>
-      )}
-    </div>
-  )
-}
 export function PackageSheet({
   state,
+  tweaksAvailable,
+  openSettings,
   close,
   items,
   update,
@@ -750,6 +721,8 @@ export function PackageSheet({
   percent,
   setPercent,
 }: {
+  tweaksAvailable: boolean
+  openSettings: () => void
   showDetails: (p: Manifest) => void
   launchApp: (p: Manifest) => void
   percent: boolean
@@ -769,7 +742,6 @@ export function PackageSheet({
   const [files, browse] = useState(false)
   const [q, search] = useState('')
   const [error, report] = useState('')
-  const [linking, link] = useState(false)
   if (!state) return null
   if (typeof state === 'object' && 'unsupported' in state) {
     const p = state.unsupported
@@ -777,17 +749,8 @@ export function PackageSheet({
       <div className="shade nativeNotice" onClick={close}>
         <section role="alertdialog" aria-label="Native iPhone app" onClick={(e) => e.stopPropagation()}>
           <PackageIcon item={p} size={55} />
-          <h3>“{p.name}” is a native iPhone app</h3>
-          <p>
-            This package{p.minOS ? ' requires iOS ' + p.minOS + ' or later and' : ''} has no supported
-            interface for iFakeOS. You can inspect its files here.
-          </p>
-          {!onPhone &&
-            (linking ? (
-              <WebsiteLink item={p} finish={() => launchApp(p)} />
-            ) : (
-              <button onClick={() => link(true)}>Link Web Version</button>
-            ))}
+          <h3>“{p.name}” is archive only</h3>
+          <p>{unavailable()}</p>
           <button onClick={() => showDetails(p)}>Manage Package</button>
           <button onClick={close}>OK</button>
         </section>
@@ -800,8 +763,9 @@ export function PackageSheet({
   const themeImages = Object.values(item?.themeIcons || {})
   const battery = item?.type === 'deb' && item.id === 'com.dpkg.arkrome'
   const studio = studioFor(item)
+  const needsManager = !tweaksAvailable && item?.type === 'deb'
   async function action() {
-    if (!item || pending) return
+    if (!item || pending || needsManager) return
     if (installed && !confirm) return ask(true)
     busy(installed ? 'Removing…' : 'Installing…')
     try {
@@ -814,7 +778,7 @@ export function PackageSheet({
       update(current)
       notify(
         item.name +
-          (installed ? ' removed' : studio ? ' installed · Settings → Tweaks' : ' installed in iFakeOS'),
+          (installed ? ' removed' : studio ? ' installed · Settings → Customize Tweaks' : ' installed in iFakeOS'),
       )
       close()
     } catch (e) {
@@ -831,6 +795,7 @@ export function PackageSheet({
         ['Developer', item.author],
         ['Architecture', item.architecture],
         ['Minimum iOS', item.minOS],
+        ['Frameworks', item.arm64?.frameworks.slice(0, 3).join(', ') || ''],
         ['Installed', item.installedAt ? new Date(item.installedAt).toLocaleString() : ''],
       ]
     : []
@@ -867,12 +832,12 @@ export function PackageSheet({
                       </small>
                     </div>
                   </div>
-                  {studio && installed && (
+                  {studio && installed && !needsManager && (
                     <button className="primary" onClick={() => launchApp(item)}>
                       Open in Settings
                     </button>
                   )}
-                  {battery && (
+                  {battery && !needsManager && (
                     <div className="themeOptions">
                       <Row
                         title="Battery Percentage"
@@ -890,7 +855,7 @@ export function PackageSheet({
                       </p>
                     </div>
                   )}
-                  {themeImages.length > 0 && (
+                  {themeImages.length > 0 && !needsManager && (
                     <div className="themeOptions">
                       <div className="themeIcons">
                         {themeImages.slice(0, 6).map((url, i) => (
@@ -919,19 +884,13 @@ export function PackageSheet({
                       <p className="foot">
                         {isModify(item)
                           ? 'Opens the built-in m0d1fy port. Layout and Lock Screen effects apply only to iFakeOS.'
-                          : 'Opens from the Home Screen using its bundled web interface. Native features and network requests are unavailable.'}
+                          : isArm64(item)
+                            ? 'Runs the app’s ARM64 code locally with experimental UIKit support. Some features may be unavailable.'
+                              : 'Opens from the Home Screen using its bundled web interface. Native features and network requests are unavailable.'}
                       </p>
                     </div>
                   )}
-                  {item.type === 'ipa' && !canOpen(item) && (
-                    <p className="compatNote">
-                      This is a native app. iFakeOS can store and inspect it, but can’t run its iOS
-                      executable.
-                    </p>
-                  )}
-                  {item.type === 'ipa' && !canOpen(item) && installed && !onPhone && (
-                    <WebsiteLink item={item} finish={() => launchApp(item)} />
-                  )}
+                  {item.type === 'ipa' && !canOpen(item) && <p className="compatNote">{unavailable()}</p>}
                   {item.description && <p className="description">{item.description}</p>}
                   <div className="section">
                     {rows
@@ -970,19 +929,29 @@ export function PackageSheet({
                   </div>
                 </div>
               )}
-              {!files && (
+              {!files && needsManager && (
+                <div className="pkgAction">
+                  <p className="foot">Turn on Tweaks in Settings to install Debian packages in iFakeOS.</p>
+                  <button className="primary" onClick={openSettings}>
+                    Open Settings
+                  </button>
+                </div>
+              )}
+              {!files && !needsManager && (
                 <div className="pkgAction">
                   {!installed && (
                     <p className="foot">
                       {studio
-                        ? 'Adds a menu in Settings → Tweaks. Changes apply only inside iFakeOS.'
+                        ? 'Adds a menu in Settings → Customize Tweaks. Changes apply only inside iFakeOS.'
                         : isModify(item)
                           ? 'Includes a compatible simulation. No system settings will change.'
                           : item.type === 'ipa' && !canOpen(item)
                             ? 'Archive only. This app can’t run inside iFakeOS.'
-                            : item.webApp
-                              ? 'Only install web apps you trust. Opening them runs their local JavaScript.'
-                              : 'Installs inside iFakeOS. Native tweaks and install scripts can’t run here.'}
+                            : isArm64(item)
+                              ? 'Runs the included ARM64 example locally in an emulator.'
+                              : item.webApp
+                                ? 'Only install web apps you trust. Opening them runs their local JavaScript.'
+                                : 'Installs inside iFakeOS. Native tweaks and install scripts can’t run here.'}
                     </p>
                   )}
                   {error && <p className="foot red">{error}</p>}

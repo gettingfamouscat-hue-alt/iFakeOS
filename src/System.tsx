@@ -5,10 +5,9 @@ import {
   Check,
   ChevronLeft,
   CircleUserRound,
-  Keyboard,
   Moon,
-  Monitor,
   Plane,
+  SlidersHorizontal,
   Sun,
   Wallpaper,
   Wifi,
@@ -17,10 +16,9 @@ import {
   PackageOpen,
   BatteryMedium,
 } from 'lucide-react'
-import { Filter, Row, Toggle, bytes, type AppProps, type Manifest } from './common'
+import { Filter, Row, Toggle, bytes, type Manifest } from './common'
 import { Icon } from './Icon'
-import { onPhone } from './common'
-import { TweakEntry, TweakPage, tweakMatches, type StudioState } from './Studios'
+import { TweakEntry, TweakPage, tweakMatches, tweakSwitchMatches, type StudioState } from './Studios'
 import { studios } from './StudioRegistry'
 import './system.css'
 
@@ -42,7 +40,11 @@ export const defaults = {
   widgets: true,
 }
 export type Prefs = typeof defaults
-export type System = { s: Prefs; patch: (v: Partial<Prefs>) => void; open: (id: string) => void }
+export type System = {
+  s: Prefs
+  patch: (v: Partial<Prefs>) => void
+  open: (id: string) => void
+}
 export const colors = ['Original', 'Ocean', 'Sunset', 'Midnight', 'Photo']
 export function WallpaperLayer({ wall, photo }: { wall: number; photo: string }) {
   return (
@@ -74,6 +76,7 @@ function symbol(C: typeof Wifi, color: string) {
 }
 export function Settings({
   studio,
+  setTweaksAvailable,
   startAt,
   background,
   s,
@@ -81,56 +84,47 @@ export function Settings({
   photo,
   open,
   items,
-  notify,
   reset,
   theme,
   setTheme,
 }: {
   studio: StudioState
+  setTweaksAvailable: (enabled: boolean) => void
   startAt: string
   background: React.ReactNode
   theme: string
   setTheme: (id: string) => void
   photo: string
   items: Manifest[]
-  notify: AppProps['notify']
   reset: () => void
 } & System) {
-  const [section, enter] = useState(startAt)
+  const [requested, enter] = useState(startAt)
+  const tweakPage =
+    requested === 'Tweaks' || requested === 'Quick Tweaks' || studios.some((t) => t.name === requested)
+  const section = tweakPage && !studio.tweaksAvailable ? '' : requested
   const [q, search] = useState('')
-  const [clear, ask] = useState(false)
+  const showTweaksSwitch = tweakSwitchMatches(q)
   const main = [
     ['General', <Icon id="settings" size={29} />],
     ['Display & Brightness', symbol(Sun, '#007aff')],
     ['Wallpaper', symbol(Wallpaper, '#20b5ed')],
     ['Home Screen', symbol(Layers, '#635ae4')],
     ['Battery', symbol(BatteryMedium, '#34c759')],
-    ['Windows Controls', symbol(Monitor, '#007aff')],
-    ['Keyboard Shortcuts', symbol(Keyboard, '#85858c')],
     ['Safari', <Icon id="safari" size={29} />],
   ] as const
   const group = (i: number, j: number) => (
     <div className="section">
       {main
         .slice(i, j)
-        .filter(([title]) => !onPhone || !['Windows Controls', 'Keyboard Shortcuts'].includes(title))
         .filter(([title]) => title.toLowerCase().includes(q.toLowerCase()))
         .map(([title, icon]) => (
-          <Row
-            key={title}
-            title={title}
-            icon={icon}
-            onClick={() => {
-              enter(title)
-              ask(false)
-            }}
-          />
+          <Row key={title} title={title} icon={icon} onClick={() => enter(title)} />
         ))}
     </div>
   )
   return (
     <div className="screen scroll settingsApp" key={section}>
-      {section === 'Tweaks' || section === 'Quick Tweaks' || studios.some((t) => t.name === section) ? (
+      {tweakPage && studio.tweaksAvailable ? (
         <TweakPage
           state={studio}
           section={section}
@@ -150,6 +144,7 @@ export function Settings({
           </div>
           {section === 'General' && (
             <>
+              <p className="cap">iFakeOS simulator profile</p>
               <div className="section">
                 <Row
                   title="Name"
@@ -163,7 +158,7 @@ export function Settings({
                   }
                 />
                 <Row title="Model Name" detail="iPhone 15 Pro" />
-                <Row title="Simulator" detail="iFakeOS 1.1" />
+                <Row title="Simulator" detail="iFakeOS 1.3.0" />
                 <Row title="Interface" detail="iOS 18" />
               </div>
               <div className="section">
@@ -172,8 +167,8 @@ export function Settings({
                 <Row title="Storage Used by Packages" detail={bytes(items.reduce((n, v) => v.size + n, 0))} />
               </div>
               <p className="foot">
-                iFakeOS is a simulator. Its settings and package library stay in the app. It can’t change the
-                system or launch native IPA executables.
+                Settings and packages stay inside iFakeOS. Try the included apps in App Store. Imported
+                native apps can be inspected here, but iFakeOS can’t install them on your iPhone.
               </p>
             </>
           )}
@@ -252,31 +247,34 @@ export function Settings({
                 <Row title="Reset Icon Layout" onClick={reset} />
               </div>
               <p className="foot">
-                Hold or right-click an icon, choose Edit Home Screen, then pick two icons to swap their
-                positions.
+                Touch and hold an icon, choose Edit Home Screen, then tap two icons to swap their positions.
               </p>
-              <p className="cap">Icon Themes</p>
-              <div className="section">
-                <Row
-                  title="Default"
-                  onClick={() => setTheme('')}
-                  detail={!theme ? <Check color="var(--blue)" size={20} /> : null}
-                />
-                {items
-                  .filter((v) => v.themeIcons)
-                  .map((v) => (
+              {studio.tweaksAvailable && (
+                <>
+                  <p className="cap">Icon Themes</p>
+                  <div className="section">
                     <Row
-                      key={v.id}
-                      title={v.name}
-                      onClick={() => setTheme(v.sha256)}
-                      detail={theme === v.sha256 ? <Check color="var(--blue)" size={20} /> : null}
+                      title="Default"
+                      onClick={() => setTheme('')}
+                      detail={!theme ? <Check color="var(--blue)" size={20} /> : null}
                     />
-                  ))}
-                <Row title="Browse Packages" onClick={() => open('sileo')} />
-              </div>
-              <p className="foot">
-                Install a .deb containing compatible IconBundles PNGs to customize app icons.
-              </p>
+                    {items
+                      .filter((v) => v.themeIcons)
+                      .map((v) => (
+                        <Row
+                          key={v.id}
+                          title={v.name}
+                          onClick={() => setTheme(v.sha256)}
+                          detail={theme === v.sha256 ? <Check color="var(--blue)" size={20} /> : null}
+                        />
+                      ))}
+                    <Row title="Browse Packages" onClick={() => open('sileo')} />
+                  </div>
+                  <p className="foot">
+                    Install a .deb containing compatible IconBundles PNGs to customize app icons.
+                  </p>
+                </>
+              )}
             </>
           )}
           {section === 'Battery' && (
@@ -291,68 +289,13 @@ export function Settings({
               <p className="foot">The status bar shows the simulated phone’s battery level.</p>
             </>
           )}
-          {section === 'Windows Controls' && (
-            <>
-              <p className="cap">Window Size</p>
-              <div className="section">
-                {[0.65, 0.8, 1, 1.25, 1.5].map((k) => (
-                  <Row
-                    title={Math.round(k * 100) + '%'}
-                    key={k}
-                    onClick={() => window.device.window('scale', k)}
-                  />
-                ))}
-              </div>
-              <p className="foot">The phone stays centered so you can swipe with your mouse.</p>
-              <div className="section">
-                <Row title="Toggle Full Screen" onClick={() => window.device.window('fullscreen')} />
-                <Row title="Minimize" onClick={() => window.device.window('minimize')} />
-                <Row title="Quit iFakeOS" red onClick={() => window.device.window('quit')} />
-              </div>
-            </>
-          )}
-          {section === 'Keyboard Shortcuts' && (
-            <div className="section">
-              {Object.entries({
-                Home: 'Ctrl + H',
-                'Install Package': 'Ctrl + I',
-                'App Switcher': 'Ctrl + B',
-                'Lock Screen': 'Ctrl + K',
-                'Safari Address Bar': 'Ctrl + L',
-                'New Safari Tab': 'Ctrl + T',
-                'Close Safari Tab': 'Ctrl + W',
-                Dismiss: 'Esc',
-                'Full Screen': 'F11',
-                Minimize: 'Ctrl + M',
-                Quit: 'Ctrl + Q',
-              }).map(([k, v]) => (
-                <Row key={k} title={k} detail={v} />
-              ))}
-            </div>
-          )}
           {section === 'Safari' && (
             <>
               <div className="section">
                 <Row title="Search Engine" detail="DuckDuckGo" />
-                <Row title="Browser Engine" detail={onPhone ? 'Safari' : 'Chromium'} />
-                {!onPhone && (
-                  <Row
-                    red
-                    title={clear ? 'Confirm Clear Website Data' : 'Clear Website Data'}
-                    onClick={async () => {
-                      if (!clear) return ask(true)
-                      await window.device.window('clear')
-                      ask(false)
-                      notify('Website data cleared')
-                    }}
-                  />
-                )}
+                <Row title="Browser Engine" detail="Safari" />
               </div>
-              <p className="foot">
-                {onPhone
-                  ? 'Links open in a separate Safari view.'
-                  : 'Clears cookies and website storage. Your local bookmarks and history stay in Safari.'}
-              </p>
+              <p className="foot">Links open in a separate Safari view.</p>
             </>
           )}
         </>
@@ -368,7 +311,7 @@ export function Settings({
                 </span>
                 <div>
                   <strong>{s.name || 'iPhone'}</strong>
-                  <small>iFakeOS · {onPhone ? 'On My iPhone' : 'On This PC'}</small>
+                  <small>iFakeOS · On My iPhone</small>
                 </div>
               </button>
               <div className="section">
@@ -399,10 +342,30 @@ export function Settings({
               </div>
             </>
           )}
+          {showTweaksSwitch && (
+            <>
+              <div className="section">
+                <LabeledToggle
+                  icon={symbol(SlidersHorizontal, '#5856d6')}
+                  title="Tweaks"
+                  on={studio.tweaksAvailable}
+                  change={(enabled) => {
+                    enter('')
+                    setTweaksAvailable(enabled)
+                  }}
+                />
+              </div>
+              <p className="foot">
+                Enable Sileo, Zebra and visual customizations inside iFakeOS. Turning this off keeps your
+                saved settings.
+              </p>
+            </>
+          )}
           <TweakEntry state={studio} enter={enter} query={q} />
           {group(0, 5)}
-          {group(5, 8)}
+          {group(5, main.length)}
           {q &&
+            !showTweaksSwitch &&
             !tweakMatches(studio, q) &&
             !main.some(([k]) => k.toLowerCase().includes(q.toLowerCase())) && (
               <p className="foot">No settings found</p>
